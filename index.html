@@ -1,0 +1,2145 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Daily Quest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Personal life, study and workout planner">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: fixed left rail (bottom tab bar on phones) + scrolling content column of glass cards on a deep navy field */
+:root {
+  --bg: #090e1c; --bg-2: #0d1428; --panel: rgba(140, 156, 255, 0.045); --panel-2: rgba(140, 156, 255, 0.085);
+  --line: rgba(160, 174, 255, 0.11); --line-2: rgba(160, 174, 255, 0.2);
+  --fg: #e9edfa; --muted: #a2abc8; --muted-2: #6f7898;
+  --accent: #6f7dff; --accent-2: #9a6bff; --on-accent: #ffffff;
+  --study: #4f8dff; --class: #3bbcf6; --workout: #2fd58c; --gaming: #a86dff; --free: #8d96af; --routine: #d6ab62;
+  --good: #34d399; --warn: #f5b942; --bad: #f87171;
+  --f-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 16px; --r-sm: 10px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--fg); }
+body { font-family: var(--f-body); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(900px 500px at 85% -10%, rgba(111, 125, 255, 0.16), transparent 60%),
+              radial-gradient(700px 500px at -10% 110%, rgba(168, 109, 255, 0.12), transparent 60%); }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--f-display); font-weight: 600; letter-spacing: 0.01em; text-wrap: balance; }
+p { margin: 0; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.dim { color: var(--muted); }
+.small { font-size: 13px; }
+.mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; }
+.grow { flex: 1; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.ic { flex: none; display: block; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+.cat-study { --c: var(--study); } .cat-class { --c: var(--class); } .cat-workout { --c: var(--workout); }
+.cat-gaming { --c: var(--gaming); } .cat-free { --c: var(--free); } .cat-routine { --c: var(--routine); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--accent)); flex: none; }
+
+/* shell */
+.shell { position: relative; z-index: 1; display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 20px; padding: 22px 14px;
+  border-right: 1px solid var(--line); background: rgba(9, 14, 28, 0.6); backdrop-filter: blur(14px); }
+.brand { display: flex; align-items: center; gap: 12px; padding: 0 8px; }
+.brand-mark { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: var(--on-accent);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 6px 20px -6px var(--accent); }
+.brand-name { font-family: var(--f-display); font-weight: 700; font-size: 18px; letter-spacing: 0.04em; text-transform: uppercase; }
+.brand-sub { font-size: 12px; color: var(--muted-2); }
+.nav { display: flex; flex-direction: column; gap: 3px; }
+.nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 11px; color: var(--muted); font-weight: 500; transition: background .2s, color .2s; position: relative; }
+.nav-item:hover { background: var(--panel); color: var(--fg); }
+.nav-item.on { background: var(--panel-2); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-2); }
+.nav-item.on .ic { color: var(--accent); }
+.nav-num { margin-left: auto; font-size: 11px; color: var(--muted-2); }
+.side-foot { margin-top: auto; padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); display: grid; gap: 8px; }
+.side-prog { display: flex; align-items: center; gap: 10px; } .side-prog .bar { flex: 1; } .side-prog .mono { font-size: 13px; }
+.save-state { display: flex; gap: 6px; align-items: center; font-size: 11.5px; color: var(--muted-2); }
+.save-state.bad { color: var(--warn); }
+.main { min-width: 0; padding-block: 28px 48px; padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)); }
+.page { max-width: 1200px; margin: 0 auto; display: grid; gap: 18px; animation: pageIn .35s ease both; }
+.page.narrow { max-width: 820px; }
+@keyframes pageIn { from { opacity: .4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tabbar { display: none; }
+
+/* cards */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; backdrop-filter: blur(10px); min-width: 0; }
+.eyebrow { font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-2); font-weight: 600; }
+.sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.card .sec-head { margin-bottom: 14px; }
+.sec-head h2 { font-size: 26px; margin-top: 2px; }
+.card .sec-head h2 { font-size: 19px; }
+.h3 { font-size: 17px; margin: 2px 0 14px; }
+.big-line { font-family: var(--f-display); font-weight: 600; font-size: 18px; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 14px;
+  background: var(--panel-2); border: 1px solid var(--line-2); transition: background .2s, border-color .2s, transform .1s; white-space: nowrap; }
+.btn:hover { background: rgba(140, 156, 255, 0.14); }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.sm { padding: 7px 11px; font-size: 13px; }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn.ghost:hover { background: var(--panel-2); color: var(--fg); }
+.btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: var(--on-accent); box-shadow: 0 8px 22px -10px var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.on { border-color: var(--accent); color: var(--fg); background: rgba(111, 125, 255, 0.16); }
+.btn.danger { color: var(--bad); }
+.btn.danger.solid, .btn.danger:not(.ghost) { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.4); color: #ffd4d4; }
+.icon-btn { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: var(--muted); flex: none; transition: background .2s, color .2s; }
+.icon-btn:hover { background: var(--panel-2); color: var(--fg); }
+.icon-btn-sp { width: 34px; flex: none; }
+
+/* checkbox */
+.check { width: 24px; height: 24px; border-radius: 8px; flex: none; display: grid; place-items: center; border: 2px solid var(--line-2);
+  color: transparent; transition: background .2s, border-color .2s, transform .15s; background: rgba(255,255,255,0.02); }
+.check:not(.on) { color: transparent; }
+.check:hover { border-color: var(--c, var(--accent)); }
+.check.on { background: var(--good); border-color: var(--good); color: #062a1b; animation: pop .28s ease; }
+@keyframes pop { 0% { transform: scale(.8); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+/* progress */
+.bar { height: 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.bar-sm { height: 6px; }
+.bar i { display: block; height: 100%; border-radius: inherit; transition: width .7s cubic-bezier(.2, .8, .2, 1); }
+.fill-accent { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.fill-good { background: linear-gradient(90deg, #22b47a, var(--good)); }
+.fill-purple { background: linear-gradient(90deg, #7c4dff, var(--gaming)); }
+.fill-study { background: var(--study); }
+.ring { position: relative; flex: none; }
+.ring svg { display: block; }
+.ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.07); }
+.ring-fg { fill: none; stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.2, .8, .2, 1); }
+.ring-fg.tone-accent { stroke: var(--accent); } .ring-fg.tone-good { stroke: var(--good); }
+.ring-in { position: absolute; inset: 0; display: grid; place-items: center; }
+.ring-num { font-family: var(--f-display); font-size: 32px; font-weight: 700; }
+.ring-num small { font-size: 16px; color: var(--muted); margin-left: 1px; }
+.ring-small { font-family: var(--f-mono); font-size: 13px; font-weight: 600; }
+
+/* pills */
+.now-pill { font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px;
+  background: var(--accent); color: var(--on-accent); }
+.today-pill { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.tone-good { color: var(--good); } .tone-warn { color: var(--warn); } .tone-bad { color: var(--bad); } .tone-muted { color: var(--muted); }
+
+/* dashboard */
+.dash-hero { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 18px; }
+.hero-card { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 22px;
+  background: linear-gradient(135deg, rgba(111, 125, 255, 0.16), rgba(168, 109, 255, 0.08) 60%, var(--panel)); }
+.hero-top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+.hero-card h1 { font-size: clamp(26px, 3.4vw, 38px); margin-top: 6px; line-height: 1.1; }
+.hero-sub { color: var(--muted); margin-top: 8px; } .hero-sub strong { color: var(--fg); }
+.clock { font-family: var(--f-display); font-weight: 700; font-size: clamp(36px, 5vw, 52px); line-height: 1; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 4px; }
+.clock-s { font-size: .42em; color: var(--accent); width: 1.4em; }
+.clock-ap { font-size: .32em; color: var(--muted); }
+.now-chip { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; flex-wrap: wrap;
+  background: rgba(9, 14, 28, 0.5); border: 1px solid var(--line-2); text-align: left; max-width: 100%; }
+button.now-chip:hover { border-color: var(--c); }
+.pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 0 var(--c); animation: pulse 2s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 60%, transparent); } 70% { box-shadow: 0 0 0 9px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.prog-card { display: flex; align-items: center; gap: 22px; }
+.prog-meta { flex: 1; min-width: 0; display: grid; gap: 8px; }
+.dash-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.mini-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mini { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.025); border: 1px solid var(--line); }
+.mini-time { font-size: 12.5px; color: var(--muted); width: 66px; flex: none; }
+.mini-title { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wo-today { display: grid; gap: 14px; }
+.wo-today-top { display: flex; align-items: center; gap: 14px; }
+.wo-chips { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.wo-chips li { padding: 7px 10px; border-radius: 9px; background: rgba(47, 213, 140, 0.07); border: 1px solid rgba(47, 213, 140, 0.16); }
+.wo-chips .mono { font-size: 12px; }
+.dl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dl-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.025); border: 1px solid var(--line); align-items: center; }
+.dl-title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-list .due { grid-column: 2; font-size: 12.5px; }
+.subj { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; letter-spacing: .02em; }
+.subj-phys { background: rgba(79, 141, 255, 0.16); color: #9cc0ff; }
+.subj-math { background: rgba(59, 188, 246, 0.15); color: #8fdcff; }
+.subj-othe { background: rgba(141, 150, 175, 0.16); color: #c3c9d9; }
+.week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.wk-day { text-align: left; display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: rgba(255,255,255,0.025); border: 1px solid var(--line); transition: transform .2s, border-color .2s, background .2s; min-width: 0; }
+.wk-day:hover { transform: translateY(-2px); border-color: var(--line-2); background: var(--panel-2); }
+.wk-day.is-today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset, 0 10px 30px -18px var(--accent); }
+.wk-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.wk-name { font-family: var(--f-display); font-weight: 700; font-size: 16px; }
+.wk-theme { font-size: 12.5px; color: var(--muted); line-height: 1.3; min-height: 2.6em; }
+.wk-icons { display: flex; gap: 4px; flex-wrap: wrap; }
+.ico-pill { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; }
+.c-class { background: rgba(59, 188, 246, 0.14); color: var(--class); }
+.c-workout { background: rgba(47, 213, 140, 0.14); color: var(--workout); }
+.c-gaming { background: rgba(168, 109, 255, 0.16); color: var(--gaming); }
+.wk-pct { font-size: 12px; color: var(--muted); }
+
+/* empty */
+.empty { text-align: center; padding: 22px 12px; display: grid; justify-items: center; gap: 8px; }
+.empty-ic { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--panel-2); color: var(--accent); margin-bottom: 4px; }
+.empty h4 { font-size: 16px; } .empty p { color: var(--muted); font-size: 14px; max-width: 34ch; }
+.empty .btn { margin-top: 6px; }
+
+/* timetable */
+.day-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.day-tab { position: relative; text-align: left; display: grid; gap: 4px; padding: 12px 12px 10px; border-radius: 13px; background: var(--panel); border: 1px solid var(--line); transition: all .2s; min-width: 0; }
+.day-tab:hover { background: var(--panel-2); }
+.day-tab.on { background: linear-gradient(160deg, rgba(111, 125, 255, 0.22), rgba(168, 109, 255, 0.1)); border-color: var(--accent); }
+.dt-name { font-family: var(--f-display); font-weight: 700; font-size: 16px; }
+.dt-theme { font-size: 12px; color: var(--muted); line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.5em; }
+.dt-bar { height: 4px; border-radius: 9px; background: rgba(255,255,255,0.07); overflow: hidden; margin-top: 4px; }
+.dt-bar i { display: block; height: 100%; transition: width .6s; }
+.dt-today { position: absolute; top: 12px; right: 12px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.tt-layout, .wo-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.tt-side, .wo-side { display: grid; gap: 18px; position: sticky; top: 20px; }
+.tt-main, .wo-main { display: grid; gap: 14px; }
+.day-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.day-head-l { min-width: 0; }
+.day-head h2 { font-size: 22px; margin-top: 2px; }
+.day-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; color: var(--muted); font-size: 13.5px; }
+.day-facts span { display: inline-flex; align-items: center; gap: 6px; }
+.day-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.task { display: flex; align-items: flex-start; gap: 14px; padding: 13px 12px 13px 14px; border-radius: 14px; position: relative;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 9%, transparent), rgba(255,255,255,0.015) 45%); border: 1px solid var(--line); transition: background .25s, border-color .25s, opacity .25s; }
+.task .check { margin-top: 2px; }
+.task:hover { border-color: var(--line-2); }
+.task-time { display: grid; font-size: 13px; width: 70px; flex: none; line-height: 1.4; padding-top: 1px; }
+.task-time span:first-child { color: var(--c); font-weight: 600; }
+.task-body { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.task-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.task-title { font-weight: 600; font-size: 15.5px; }
+.task-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; align-items: center; }
+.cat-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 6px; border-radius: 6px; font-weight: 600;
+  color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.status { font-weight: 500; }
+.task-note { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; color: var(--muted); }
+.task-note .ic { margin-top: 3px; }
+.task.is-done { opacity: .62; }
+.task.is-done .task-title { text-decoration: line-through; text-decoration-color: var(--muted-2); }
+.task.is-now { border-color: var(--accent); background: linear-gradient(90deg, rgba(111, 125, 255, 0.2), rgba(168, 109, 255, 0.06)); box-shadow: 0 12px 34px -20px var(--accent); opacity: 1; }
+.elapsed { height: 4px; border-radius: 9px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 4px; }
+.elapsed i { display: block; height: 100%; background: var(--accent); }
+.now-line { display: flex; align-items: center; gap: 10px; color: var(--accent); padding: 2px 4px; }
+.now-line i { flex: 1; height: 2px; background: linear-gradient(90deg, var(--accent), transparent); border-radius: 2px; }
+.now-line .mono { font-size: 12.5px; font-weight: 700; }
+.split { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 7px; font-size: 14px; }
+.split li { display: flex; align-items: center; gap: 9px; } .split li .mono { margin-left: auto; font-size: 12.5px; color: var(--muted); }
+.split-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; gap: 2px; }
+.split-bar i { background: var(--c); }
+.tip-card { display: flex; gap: 12px; align-items: flex-start; font-size: 13.5px; color: var(--muted); background: rgba(168, 109, 255, 0.07); border-color: rgba(168, 109, 255, 0.2); }
+.tip-card .ic { color: var(--gaming); margin-top: 2px; } .tip-card strong { color: var(--fg); } .tip-card em { color: var(--fg); font-style: normal; font-weight: 600; }
+
+/* forms */
+.form { display: grid; gap: 14px; }
+.field { display: grid; gap: 6px; font-size: 13px; color: var(--muted); font-weight: 600; min-width: 0; }
+.field em { font-style: normal; font-weight: 400; color: var(--muted-2); }
+.field small { font-weight: 400; font-size: 12.5px; }
+input, textarea { width: 100%; background: rgba(5, 9, 20, 0.6); border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px; color: var(--fg); font-size: 15px; font-weight: 400; transition: border-color .2s, box-shadow .2s; min-width: 0; }
+input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(111, 125, 255, 0.22); }
+input::placeholder, textarea::placeholder { color: var(--muted-2); }
+textarea { resize: vertical; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: var(--muted);
+  background: rgba(255,255,255,0.03); border: 1px solid var(--line); transition: all .2s; }
+.seg-btn:hover { color: var(--fg); border-color: var(--line-2); }
+.seg-btn.on { color: var(--fg); background: rgba(111, 125, 255, 0.18); border-color: var(--accent); }
+.seg-btn[class*="cat-"].on { background: color-mix(in srgb, var(--c) 18%, transparent); border-color: var(--c); }
+.prio-high.on { background: rgba(248, 113, 113, 0.16); border-color: var(--bad); }
+.prio-medium.on { background: rgba(245, 185, 66, 0.15); border-color: var(--warn); }
+.prio-low.on { background: rgba(141, 150, 175, 0.16); border-color: var(--free); }
+.form-err { display: flex; gap: 8px; align-items: center; color: #ffc2c2; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); padding: 9px 12px; border-radius: 10px; font-size: 13.5px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.extend { margin-top: 18px; padding: 14px; border-radius: 12px; background: rgba(168, 109, 255, 0.08); border: 1px solid rgba(168, 109, 255, 0.22); display: grid; gap: 8px; }
+.extend-head { display: flex; gap: 8px; align-items: center; color: var(--gaming); } .extend-head strong { color: var(--fg); }
+
+/* modal */
+.scrim { position: fixed; inset: 0; z-index: 50; background: rgba(3, 6, 14, 0.66); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 16px; animation: fade .2s ease; }
+.modal { width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 18px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.7); animation: rise .25s cubic-bezier(.2,.8,.2,1); }
+.modal-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 6px 22px; gap: 10px; }
+.modal-head h3 { font-size: 19px; }
+.modal-body { padding: 10px 22px 18px; }
+.modal-foot { display: flex; gap: 8px; padding: 14px 18px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.confirm-body { color: var(--muted); }
+@keyframes fade { from { opacity: 0; } } @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+
+/* toasts */
+.toasts { position: fixed; z-index: 60; right: max(20px, env(safe-area-inset-right, 0px)); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 8px; justify-items: end; }
+.toast { display: flex; gap: 9px; align-items: center; padding: 11px 16px; border-radius: 12px; background: #17203d; border: 1px solid var(--line-2); box-shadow: 0 14px 40px -12px rgba(0,0,0,.6); font-size: 14px; font-weight: 500; animation: rise .25s ease; max-width: min(420px, calc(100vw - 32px)); }
+.toast .ic { color: var(--good); }
+
+/* workout */
+.wk-select { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+.wk-btn { display: grid; justify-items: center; gap: 2px; padding: 10px 4px 8px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--line); transition: all .2s; }
+.wk-btn:hover { border-color: var(--line-2); }
+.wk-btn.on { background: rgba(47, 213, 140, 0.13); border-color: var(--workout); }
+.wk-btn-l { font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted-2); }
+.wk-btn-n { font-family: var(--f-display); font-size: 22px; font-weight: 700; line-height: 1.1; }
+.wk-btn-bar { width: 70%; height: 3px; border-radius: 9px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.wk-btn-bar i { display: block; height: 100%; background: var(--workout); transition: width .6s; }
+.phase { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.phase-tag { font-family: var(--f-display); font-weight: 600; color: var(--workout); letter-spacing: .03em; }
+.phase p { color: var(--muted); font-size: 14px; max-width: 75ch; }
+.phase-stats { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13.5px; color: var(--muted); } .phase-stats strong { color: var(--fg); font-family: var(--f-mono); }
+.wo-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.wo-day { display: grid; gap: 3px; text-align: left; padding: 11px 12px; border-radius: 13px; background: var(--panel); border: 1px solid var(--line); transition: all .2s; min-width: 0; }
+.wo-day:hover { background: var(--panel-2); }
+.wo-day.on { border-color: var(--workout); background: rgba(47, 213, 140, 0.1); }
+.wo-day-n { font-family: var(--f-display); font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+.today-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.wo-day-t { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wo-day-p { font-size: 12px; color: var(--muted-2); }
+.wo-day.full .wo-day-p { color: var(--good); }
+.ex-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ex { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 14px; border-radius: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--line); transition: border-color .25s, background .25s; }
+.ex.is-done { border-color: rgba(47, 213, 140, 0.35); background: rgba(47, 213, 140, 0.05); }
+.ex-art { border-radius: 12px; background: radial-gradient(circle at 50% 40%, rgba(47, 213, 140, 0.12), rgba(5, 9, 20, 0.6)); border: 1px solid var(--line); display: grid; place-items: center; padding: 8px; align-self: start; }
+.art { width: 100%; height: auto; display: block; max-width: 100%; }
+.art .fig { fill: none; stroke: var(--workout); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.art .head { fill: var(--workout); }
+.art .prop { fill: none; stroke: #8e97b6; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.art .plate { fill: #1b2442; stroke: #8e97b6; stroke-width: 2.5; }
+.art .floor { stroke: rgba(160, 174, 255, 0.25); stroke-width: 2; stroke-dasharray: 3 4; }
+.art .arw { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 4 3; }
+.art .ah { fill: var(--accent); }
+.ex-body { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.ex-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.ex-name { font-size: 17px; }
+.ex-dose { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-top: 4px; }
+.dose { font-size: 13px; font-weight: 600; color: var(--workout); background: rgba(47, 213, 140, 0.12); padding: 3px 9px; border-radius: 7px; }
+.set-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.set-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted); border: 1px dashed var(--line-2); transition: all .2s; }
+.set-btn:hover { color: var(--fg); border-color: var(--workout); }
+.set-btn.on { border-style: solid; border-color: var(--workout); background: rgba(47, 213, 140, 0.14); color: var(--fg); }
+.how-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--accent); justify-self: start; }
+.how-toggle .ic:last-child { transition: transform .2s; } .how-toggle .rot { transform: rotate(90deg); }
+.how { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--muted); font-size: 14px; }
+.how li::marker { color: var(--workout); font-family: var(--f-mono); font-size: 12px; }
+.log input { padding: 8px 11px; font-size: 13.5px; background: rgba(5, 9, 20, 0.4); }
+.equip, .tips { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 9px; font-size: 14px; }
+.equip li { display: flex; gap: 10px; align-items: flex-start; } .equip .ic { color: var(--workout); margin-top: 2px; }
+.tips li { padding-left: 16px; position: relative; color: var(--muted); }
+.tips li::before { content: ""; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; border-radius: 2px; background: var(--workout); }
+
+/* homework */
+.hw-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; align-items: start; }
+.hw-form { position: sticky; top: 20px; }
+.hw-list-card { display: grid; gap: 14px; }
+.banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: rgba(111, 125, 255, 0.1); border: 1px solid rgba(111, 125, 255, 0.28); font-size: 13.5px; }
+.banner .ic { color: var(--accent); } .banner span { flex: 1; min-width: 180px; }
+.filters { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.hw-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.hw { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border-radius: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--line); transition: opacity .25s; }
+.hw .check { margin-top: 2px; }
+.hw.is-done { opacity: .6; } .hw.is-done .hw-title { text-decoration: line-through; }
+.hw-body { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.hw-title { font-weight: 600; font-size: 15.5px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ex-badge { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 2px 7px; border-radius: 6px; background: rgba(111, 125, 255, 0.16); color: #b9c1ff; }
+.hw-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 12.5px; }
+.hw-meta .due, .prio { display: inline-flex; align-items: center; gap: 4px; }
+.prio-high.prio { color: var(--bad); } .prio-medium.prio { color: var(--warn); } .prio-low.prio { color: var(--free); }
+.hw-actions { display: flex; gap: 2px; }
+
+/* progress */
+.stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.stat { display: grid; gap: 8px; align-content: start; }
+.stat-top { display: flex; align-items: center; gap: 9px; }
+.stat-ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--t) 16%, transparent); color: var(--t); }
+.stat-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+.stat-val { font-family: var(--f-display); font-size: 30px; font-weight: 700; line-height: 1.1; }
+.stat.tone-accent { --t: var(--accent); } .stat.tone-study { --t: var(--study); } .stat.tone-good { --t: var(--good); } .stat.tone-purple { --t: var(--gaming); }
+.stat.tone-good, .stat.tone-accent, .stat.tone-study, .stat.tone-purple { color: var(--fg); }
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.chart { width: 100%; height: auto; display: block; }
+.chart .grid { stroke: rgba(160, 174, 255, 0.1); stroke-width: 1; }
+.chart .axis { fill: var(--muted-2); font-size: 10.5px; font-family: var(--f-mono); }
+.chart .axis-hl { fill: var(--fg); font-weight: 700; }
+.chart .val { fill: var(--muted); font-size: 10px; font-family: var(--f-mono); }
+.chart .bar-r { fill: rgba(111, 125, 255, 0.45); transition: height .6s, y .6s; }
+.chart .bar-r.hl { fill: var(--accent); }
+.chart .bar-r.full { fill: var(--good); }
+.chart .line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart .pt { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+.chart .pt-last { fill: var(--accent); }
+.chart .lg-a { stop-color: rgba(111, 125, 255, 0.35); } .chart .lg-b { stop-color: rgba(111, 125, 255, 0); }
+.hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.hbars li { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 12px; align-items: center; font-size: 14px; }
+.hb-l { display: flex; align-items: center; gap: 8px; }
+.hb-track { height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--c) 14%, transparent); overflow: hidden; }
+.hb-track i { display: block; height: 100%; background: var(--c); border-radius: inherit; transition: width .7s; }
+
+/* settings */
+.pref-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.row-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.backup { display: grid; gap: 8px; margin-top: 12px; justify-items: start; }
+.backup textarea { font-family: var(--f-mono); font-size: 12px; }
+.reset-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.reset-list li { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); }
+.reset-list li:first-child { border-top: 0; }
+.reset-all strong { color: var(--bad); }
+
+/* responsive */
+@media (max-width: 1180px) {
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-grid > :last-child { grid-column: 1 / -1; }
+  .tt-layout, .wo-layout { grid-template-columns: minmax(0, 1fr); }
+  .tt-side, .wo-side { position: static; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .week-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .side { display: none; }
+  .main { padding-block: 18px calc(96px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .tabbar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    padding: 6px max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
+    background: rgba(9, 14, 28, 0.88); backdrop-filter: blur(16px); border-top: 1px solid var(--line); }
+  .tab { display: grid; justify-items: center; gap: 3px; padding: 7px 2px; border-radius: 10px; font-size: 10.5px; font-weight: 600; color: var(--muted-2); min-width: 0; }
+  .tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab.on { color: var(--fg); background: var(--panel-2); } .tab.on .ic { color: var(--accent); }
+  .toasts { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); left: 16px; right: 16px; justify-items: center; }
+  .dash-hero { grid-template-columns: minmax(0, 1fr); }
+  .hw-layout { grid-template-columns: minmax(0, 1fr); }
+  .hw-form { position: static; }
+  .day-tabs, .wo-days { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; scrollbar-width: none; }
+  .day-tabs::-webkit-scrollbar, .wo-days::-webkit-scrollbar { display: none; }
+  .day-tab, .wo-day { flex: 0 0 132px; scroll-snap-align: start; }
+}
+@media (max-width: 640px) {
+  .sec-head h2 { font-size: 22px; }
+  .card { padding: 16px; }
+  .dash-grid, .charts, .pref-grid { grid-template-columns: minmax(0, 1fr); }
+  .dash-grid > :last-child { grid-column: auto; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats > :first-child { grid-column: 1 / -1; }
+  .week-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wk-select { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .prog-card { gap: 16px; }
+  .prog-card .ring { width: 92px !important; height: 92px !important; }
+  .prog-card .ring svg { width: 92px; height: 92px; }
+  .ring-num { font-size: 26px; }
+  .task { gap: 10px; padding: 12px 8px 12px 10px; }
+  .task-time { width: 52px; font-size: 12px; }
+  .ex { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .hbars li { grid-template-columns: 92px minmax(0, 1fr) auto; gap: 8px; font-size: 13px; }
+  .reset-list li { flex-direction: column; align-items: flex-start; }
+  .row2 { grid-template-columns: 1fr; }
+  .clock { font-size: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+</style>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const { useState, useEffect, useMemo, useRef, useCallback } = React;
+/* ---------------------------------------------------------------- icons */
+const ICONS = { "LayoutDashboard": [["rect", { "width": "7", "height": "9", "x": "3", "y": "3", "rx": "1" }], ["rect", { "width": "7", "height": "5", "x": "14", "y": "3", "rx": "1" }], ["rect", { "width": "7", "height": "9", "x": "14", "y": "12", "rx": "1" }], ["rect", { "width": "7", "height": "5", "x": "3", "y": "16", "rx": "1" }]], "CalendarDays": [["path", { "d": "M8 2v4" }], ["path", { "d": "M16 2v4" }], ["rect", { "width": "18", "height": "18", "x": "3", "y": "4", "rx": "2" }], ["path", { "d": "M3 10h18" }], ["path", { "d": "M8 14h.01" }], ["path", { "d": "M12 14h.01" }], ["path", { "d": "M16 14h.01" }], ["path", { "d": "M8 18h.01" }], ["path", { "d": "M12 18h.01" }], ["path", { "d": "M16 18h.01" }]], "Dumbbell": [["path", { "d": "M14.4 14.4 9.6 9.6" }], ["path", { "d": "M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" }], ["path", { "d": "m21.5 21.5-1.4-1.4" }], ["path", { "d": "M3.9 3.9 2.5 2.5" }], ["path", { "d": "M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" }]], "BookOpen": [["path", { "d": "M12 7v14" }], ["path", { "d": "M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" }]], "ChartColumn": [["path", { "d": "M3 3v16a2 2 0 0 0 2 2h16" }], ["path", { "d": "M18 17V9" }], ["path", { "d": "M13 17V5" }], ["path", { "d": "M8 17v-3" }]], "Settings": [["path", { "d": "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" }], ["circle", { "cx": "12", "cy": "12", "r": "3" }]], "Check": [["path", { "d": "M20 6 9 17l-5-5" }]], "Clock": [["circle", { "cx": "12", "cy": "12", "r": "10" }], ["polyline", { "points": "12 6 12 12 16 14" }]], "Sun": [["circle", { "cx": "12", "cy": "12", "r": "4" }], ["path", { "d": "M12 2v2" }], ["path", { "d": "M12 20v2" }], ["path", { "d": "m4.93 4.93 1.41 1.41" }], ["path", { "d": "m17.66 17.66 1.41 1.41" }], ["path", { "d": "M2 12h2" }], ["path", { "d": "M20 12h2" }], ["path", { "d": "m6.34 17.66-1.41 1.41" }], ["path", { "d": "m19.07 4.93-1.41 1.41" }]], "Moon": [["path", { "d": "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" }]], "Sunrise": [["path", { "d": "M12 2v8" }], ["path", { "d": "m4.93 10.93 1.41 1.41" }], ["path", { "d": "M2 18h2" }], ["path", { "d": "M20 18h2" }], ["path", { "d": "m19.07 10.93-1.41 1.41" }], ["path", { "d": "M22 22H2" }], ["path", { "d": "m8 6 4-4 4 4" }], ["path", { "d": "M16 18a4 4 0 0 0-8 0" }]], "Gamepad2": [["line", { "x1": "6", "x2": "10", "y1": "11", "y2": "11" }], ["line", { "x1": "8", "x2": "8", "y1": "9", "y2": "13" }], ["line", { "x1": "15", "x2": "15.01", "y1": "12", "y2": "12" }], ["line", { "x1": "18", "x2": "18.01", "y1": "10", "y2": "10" }], ["path", { "d": "M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" }]], "Coffee": [["path", { "d": "M10 2v2" }], ["path", { "d": "M14 2v2" }], ["path", { "d": "M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" }], ["path", { "d": "M6 2v2" }]], "Bus": [["path", { "d": "M8 6v6" }], ["path", { "d": "M15 6v6" }], ["path", { "d": "M2 12h19.6" }], ["path", { "d": "M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3" }], ["circle", { "cx": "7", "cy": "18", "r": "2" }], ["path", { "d": "M9 18h5" }], ["circle", { "cx": "16", "cy": "18", "r": "2" }]], "GraduationCap": [["path", { "d": "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" }], ["path", { "d": "M22 10v6" }], ["path", { "d": "M6 12.5V16a6 3 0 0 0 12 0v-3.5" }]], "Plus": [["path", { "d": "M5 12h14" }], ["path", { "d": "M12 5v14" }]], "Trash2": [["path", { "d": "M3 6h18" }], ["path", { "d": "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" }], ["path", { "d": "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" }], ["line", { "x1": "10", "x2": "10", "y1": "11", "y2": "17" }], ["line", { "x1": "14", "x2": "14", "y1": "11", "y2": "17" }]], "Pencil": [["path", { "d": "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" }], ["path", { "d": "m15 5 4 4" }]], "X": [["path", { "d": "M18 6 6 18" }], ["path", { "d": "m6 6 12 12" }]], "Flame": [["path", { "d": "M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" }]], "Footprints": [["path", { "d": "M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z" }], ["path", { "d": "M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z" }], ["path", { "d": "M16 17h4" }], ["path", { "d": "M4 13h4" }]], "HeartPulse": [["path", { "d": "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" }], ["path", { "d": "M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" }]], "Timer": [["line", { "x1": "10", "x2": "14", "y1": "2", "y2": "2" }], ["line", { "x1": "12", "x2": "15", "y1": "14", "y2": "11" }], ["circle", { "cx": "12", "cy": "14", "r": "8" }]], "RotateCcw": [["path", { "d": "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" }], ["path", { "d": "M3 3v5h5" }]], "Filter": [["polygon", { "points": "22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" }]], "Sparkles": [["path", { "d": "M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" }], ["path", { "d": "M20 3v4" }], ["path", { "d": "M22 5h-4" }], ["path", { "d": "M4 17v2" }], ["path", { "d": "M5 18H3" }]], "ChevronRight": [["path", { "d": "m9 18 6-6-6-6" }]], "ChevronLeft": [["path", { "d": "m15 18-6-6 6-6" }]], "Info": [["circle", { "cx": "12", "cy": "12", "r": "10" }], ["path", { "d": "M12 16v-4" }], ["path", { "d": "M12 8h.01" }]], "TriangleAlert": [["path", { "d": "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" }], ["path", { "d": "M12 9v4" }], ["path", { "d": "M12 17h.01" }]], "NotebookPen": [["path", { "d": "M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" }], ["path", { "d": "M2 6h4" }], ["path", { "d": "M2 10h4" }], ["path", { "d": "M2 14h4" }], ["path", { "d": "M2 18h4" }], ["path", { "d": "M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" }]], "Calculator": [["rect", { "width": "16", "height": "20", "x": "4", "y": "2", "rx": "2" }], ["line", { "x1": "8", "x2": "16", "y1": "6", "y2": "6" }], ["line", { "x1": "16", "x2": "16", "y1": "14", "y2": "18" }], ["path", { "d": "M16 10h.01" }], ["path", { "d": "M12 10h.01" }], ["path", { "d": "M8 10h.01" }], ["path", { "d": "M12 14h.01" }], ["path", { "d": "M8 14h.01" }], ["path", { "d": "M12 18h.01" }], ["path", { "d": "M8 18h.01" }]], "Atom": [["circle", { "cx": "12", "cy": "12", "r": "1" }], ["path", { "d": "M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z" }], ["path", { "d": "M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z" }]], "Bed": [["path", { "d": "M2 4v16" }], ["path", { "d": "M2 8h18a2 2 0 0 1 2 2v10" }], ["path", { "d": "M2 17h20" }], ["path", { "d": "M6 8v9" }]], "Copy": [["rect", { "width": "14", "height": "14", "x": "8", "y": "8", "rx": "2", "ry": "2" }], ["path", { "d": "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" }]], "Upload": [["path", { "d": "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" }], ["polyline", { "points": "17 8 12 3 7 8" }], ["line", { "x1": "12", "x2": "12", "y1": "3", "y2": "15" }]], "CircleCheck": [["circle", { "cx": "12", "cy": "12", "r": "10" }], ["path", { "d": "m9 12 2 2 4-4" }]], "Circle": [["circle", { "cx": "12", "cy": "12", "r": "10" }]], "Zap": [["path", { "d": "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" }]], "Target": [["circle", { "cx": "12", "cy": "12", "r": "10" }], ["circle", { "cx": "12", "cy": "12", "r": "6" }], ["circle", { "cx": "12", "cy": "12", "r": "2" }]], "Trophy": [["path", { "d": "M6 9H4.5a2.5 2.5 0 0 1 0-5H6" }], ["path", { "d": "M18 9h1.5a2.5 2.5 0 0 0 0-5H18" }], ["path", { "d": "M4 22h16" }], ["path", { "d": "M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" }], ["path", { "d": "M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" }], ["path", { "d": "M18 2H6v7a6 6 0 0 0 12 0V2Z" }]], "CalendarClock": [["path", { "d": "M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5" }], ["path", { "d": "M16 2v4" }], ["path", { "d": "M8 2v4" }], ["path", { "d": "M3 10h5" }], ["path", { "d": "M17.5 17.5 16 16.3V14" }], ["circle", { "cx": "16", "cy": "16", "r": "6" }]], "StickyNote": [["path", { "d": "M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z" }], ["path", { "d": "M15 3v4a2 2 0 0 0 2 2h4" }]], "Hourglass": [["path", { "d": "M5 22h14" }], ["path", { "d": "M5 2h14" }], ["path", { "d": "M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" }], ["path", { "d": "M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" }]], "Activity": [["path", { "d": "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" }]], "Sunset": [["path", { "d": "M12 10V2" }], ["path", { "d": "m4.93 10.93 1.41 1.41" }], ["path", { "d": "M2 18h2" }], ["path", { "d": "M20 18h2" }], ["path", { "d": "m19.07 10.93-1.41 1.41" }], ["path", { "d": "M22 22H2" }], ["path", { "d": "m16 6-4 4-4-4" }], ["path", { "d": "M16 18a4 4 0 0 0-8 0" }]], "Armchair": [["path", { "d": "M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3" }], ["path", { "d": "M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z" }], ["path", { "d": "M5 18v2" }], ["path", { "d": "M19 18v2" }]] };
+function Icon({ name, size = 18, strokeWidth = 2, className = "" }) {
+    const node = ICONS[name] || [];
+    return (React.createElement("svg", { className: "ic " + className, width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: strokeWidth, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, node.map(([tag, attrs], i) => React.createElement(tag, { key: i, ...attrs }))));
+}
+/* ---------------------------------------------------------------- time utils */
+const pad = (n) => String(n).padStart(2, "0");
+const toMin = (s) => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+const toHHMM = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+const fmtT = (s, h12) => {
+    if (!h12)
+        return s;
+    let [h, m] = s.split(":").map(Number);
+    const ap = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    return `${h}:${pad(m)} ${ap}`;
+};
+const fmtDur = (mins) => {
+    const h = Math.floor(mins / 60), m = mins % 60;
+    if (!h)
+        return `${m} min`;
+    return m ? `${h} h ${m} min` : `${h} h`;
+};
+const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function weekKeyOf(d) {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+    return ymd(x);
+}
+function shiftWeek(wk, n) {
+    const [y, m, d] = wk.split("-").map(Number);
+    const x = new Date(y, m - 1, d + 7 * n);
+    return ymd(x);
+}
+const uid = () => Math.random().toString(36).slice(2, 9);
+/* ---------------------------------------------------------------- data */
+const CATS = {
+    study: { label: "Study", icon: "BookOpen" },
+    class: { label: "Class", icon: "GraduationCap" },
+    workout: { label: "Workout", icon: "Dumbbell" },
+    gaming: { label: "Gaming", icon: "Gamepad2" },
+    free: { label: "Free / rest", icon: "Armchair" },
+    routine: { label: "Routine", icon: "Coffee" },
+};
+const DAYS = [
+    { key: "mon", name: "Monday", short: "Mon", theme: "Upper Body A", wake: "05:00" },
+    { key: "tue", name: "Tuesday", short: "Tue", theme: "Physics + Cardio", wake: "04:00" },
+    { key: "wed", name: "Wednesday", short: "Wed", theme: "Physics + Lower Body", wake: "04:00" },
+    { key: "thu", name: "Thursday", short: "Thu", theme: "Study + Recovery", wake: "05:00" },
+    { key: "fri", name: "Friday", short: "Fri", theme: "Mathematics + Upper Body B", wake: "04:00" },
+    { key: "sat", name: "Saturday", short: "Sat", theme: "Cardio + Homework", wake: "05:00" },
+    { key: "sun", name: "Sunday", short: "Sun", theme: "Rest + Preparation", wake: "05:00" },
+];
+const DAY = Object.fromEntries(DAYS.map((d) => [d.key, d]));
+const RAW = {
+    mon: [
+        ["05:00", "06:00", "Wake up and breakfast", "routine"],
+        ["06:00", "08:00", "Homework", "study"],
+        ["08:00", "10:00", "Free time", "free"],
+        ["10:00", "12:00", "Study / revision", "study"],
+        ["12:00", "13:00", "Lunch", "routine"],
+        ["13:00", "15:00", "Gaming", "gaming"],
+        ["15:00", "16:00", "Free time", "free"],
+        ["16:00", "16:40", "Upper Body A workout", "workout"],
+        ["16:40", "18:00", "Shower and rest", "free"],
+        ["18:00", "20:00", "Gaming / dinner", "gaming"],
+        ["20:00", "21:00", "Prepare for bed", "routine"],
+    ],
+    tue: [
+        ["04:00", "05:00", "Wake up and breakfast", "routine"],
+        ["05:00", "07:00", "Physics revision", "study"],
+        ["07:00", "08:00", "Homework / preparation", "study"],
+        ["08:00", "08:30", "Get ready", "routine"],
+        ["08:30", "09:00", "Travel to class", "routine"],
+        ["09:00", "14:00", "Physics course", "class"],
+        ["14:00", "14:30", "Travel home", "routine"],
+        ["14:30", "15:30", "Lunch and rest", "routine"],
+        ["15:30", "16:30", "Physics homework", "study"],
+        ["16:30", "16:50", "Cardio", "workout"],
+        ["16:50", "18:00", "Shower and rest", "free"],
+        ["18:00", "20:00", "Gaming and dinner", "gaming"],
+        ["20:00", "21:00", "Relax", "free"],
+    ],
+    wed: [
+        ["04:00", "05:00", "Wake up and breakfast", "routine"],
+        ["05:00", "07:00", "Physics revision", "study"],
+        ["07:00", "08:00", "Homework", "study"],
+        ["08:00", "08:30", "Get ready", "routine"],
+        ["08:30", "09:00", "Travel", "routine"],
+        ["09:00", "14:00", "Physics course", "class"],
+        ["14:00", "14:30", "Travel home", "routine"],
+        ["14:30", "15:30", "Lunch and rest", "routine"],
+        ["15:30", "16:30", "Homework", "study"],
+        ["16:30", "17:00", "Lower Body & Core workout", "workout"],
+        ["17:00", "18:00", "Shower and rest", "free"],
+        ["18:00", "20:00", "Gaming and dinner", "gaming"],
+        ["20:00", "21:00", "Relax", "free"],
+    ],
+    thu: [
+        ["05:00", "06:00", "Wake up and breakfast", "routine"],
+        ["06:00", "09:00", "Physics revision", "study"],
+        ["09:00", "11:00", "Homework", "study"],
+        ["11:00", "12:00", "Free time", "free"],
+        ["12:00", "13:00", "Lunch", "routine"],
+        ["13:00", "15:00", "Math revision", "study"],
+        ["15:00", "15:15", "Gentle walk / mobility", "workout"],
+        ["15:15", "18:00", "Gaming and free time", "gaming"],
+        ["18:00", "20:00", "Dinner and free time", "free"],
+        ["20:00", "21:00", "Prepare for bed", "routine"],
+    ],
+    fri: [
+        ["04:00", "05:00", "Wake up and breakfast", "routine"],
+        ["05:00", "07:00", "Math revision", "study"],
+        ["07:00", "08:00", "Homework", "study"],
+        ["08:00", "08:30", "Get ready", "routine"],
+        ["08:30", "09:00", "Travel", "routine"],
+        ["09:00", "12:00", "Mathematics course", "class"],
+        ["12:00", "12:30", "Travel home", "routine"],
+        ["12:30", "13:30", "Lunch and rest", "routine"],
+        ["13:30", "15:00", "Math homework", "study"],
+        ["15:00", "16:00", "Gaming", "gaming"],
+        ["16:00", "16:40", "Upper Body B workout", "workout"],
+        ["16:40", "18:00", "Shower and rest", "free"],
+        ["18:00", "20:00", "Gaming and dinner", "gaming"],
+        ["20:00", "21:00", "Relax", "free"],
+    ],
+    sat: [
+        ["05:00", "06:00", "Wake up and breakfast", "routine"],
+        ["06:00", "08:00", "Homework", "study"],
+        ["08:00", "10:00", "Gaming", "gaming"],
+        ["10:00", "12:00", "Revision", "study"],
+        ["12:00", "13:00", "Lunch", "routine"],
+        ["13:00", "14:00", "Free time", "free"],
+        ["14:00", "14:20", "Cardio", "workout"],
+        ["14:20", "17:00", "Gaming / rest", "gaming"],
+        ["17:00", "20:00", "Free time and dinner", "free"],
+        ["20:00", "21:00", "Relax", "free"],
+    ],
+    sun: [
+        ["05:00", "06:00", "Wake up and breakfast", "routine"],
+        ["06:00", "08:00", "Review lessons", "study"],
+        ["08:00", "12:00", "Gaming / free time", "gaming"],
+        ["12:00", "13:00", "Lunch", "routine"],
+        ["13:00", "15:00", "Finish homework", "study"],
+        ["15:00", "19:00", "Gaming / free time", "gaming"],
+        ["19:00", "20:00", "Prepare for Monday", "routine"],
+        ["20:00", "21:00", "Relax", "free"],
+    ],
+};
+const DEFAULT_NOTES = {
+    "tue-5": "Bring calculator, notebook and water.",
+    "wed-5": "Bring calculator, notebook and water.",
+    "fri-5": "Review yesterday's math revision notes on the way.",
+    "mon-7": "Open the Workout Planner for the exercise list.",
+    "fri-10": "Open the Workout Planner for the exercise list.",
+};
+function defaultDay(day) {
+    return RAW[day].map(([start, end, title, cat], i) => ({
+        id: `${day}-${i}`, start, end, title, cat, notes: DEFAULT_NOTES[`${day}-${i}`] || "",
+    }));
+}
+const defaultSchedule = () => Object.fromEntries(DAYS.map((d) => [d.key, defaultDay(d.key)]));
+/* ------------------------------------------------- workout program */
+const EX = {
+    "tread-warm": {
+        name: "Easy treadmill warm-up", art: "tread",
+        how: ["Walk at an easy pace at 0% incline.", "You should be able to talk in full sentences.", "Let your shoulders and hips loosen up."],
+    },
+    "gen-warm": {
+        name: "Warm-up", art: "march",
+        how: ["5 minutes of easy treadmill walking or marching in place.", "Finish with a few slow leg swings and hip circles.", "Keep it easy: the goal is warm, not tired."],
+    },
+    pushup: {
+        name: "Incline push-ups", art: "pushup",
+        how: ["Hands on a sturdy table, counter or wall, a little wider than shoulders.", "Keep your body in a straight line from head to heels.", "Lower your chest toward the edge, then push away.", "A higher surface makes it easier; pick one that leaves 2–3 reps in reserve."],
+    },
+    row: {
+        name: "Bent-over EZ bar rows", art: "row",
+        how: ["Hold the EZ bar with an overhand grip. No bench needed.", "Hinge at the hips with a flat back and soft knees.", "Pull the bar to your lower ribs and squeeze your shoulder blades.", "Lower slowly. Start with the bar alone; add the 15 kg plates only if every rep stays controlled."],
+    },
+    curl: {
+        name: "EZ bar curls", art: "curl",
+        how: ["Stand tall, elbows tucked at your sides.", "Curl the bar up without swinging your body.", "Lower over 2–3 seconds.", "Use the bar alone unless all reps feel easy and clean."],
+    },
+    lateral: {
+        name: "Lateral raises", art: "lateral",
+        how: ["Hold light objects, like water bottles, at your sides.", "Keep a slight bend in the elbows.", "Raise your arms out to shoulder height, no higher.", "Lower slowly; no swinging."],
+    },
+    birddog: {
+        name: "Bird dogs", art: "birddog",
+        how: ["Start on hands and knees, hands under shoulders.", "Reach one arm forward and the opposite leg back.", "Keep your hips level and pause for 2 seconds.", "Return and switch sides. 8 per side."],
+    },
+    bridge: {
+        name: "Glute bridges", art: "bridge",
+        how: ["Lie on your back, knees bent, feet flat on the floor.", "Push through your heels and lift your hips.", "Stop when shoulders, hips and knees form a line; squeeze your glutes.", "Lower slowly."],
+    },
+    hinge: {
+        name: "Bodyweight hip hinges", art: "hinge",
+        how: ["Stand with feet hip-width apart, hands on hips.", "Push your hips back with a flat back and slight knee bend.", "Go until you feel a stretch in the back of your thighs.", "Drive your hips forward to stand tall."],
+    },
+    calf: {
+        name: "Calf raises", art: "calf",
+        how: ["Stand near a wall and touch it lightly for balance.", "Rise onto your toes as high as you comfortably can.", "Pause for a second at the top.", "Lower slowly to the floor."],
+    },
+    deadbug: {
+        name: "Dead bugs", art: "deadbug",
+        how: ["Lie on your back, arms up, knees bent at 90°.", "Press your lower back gently into the floor.", "Slowly lower the opposite arm and leg, then return.", "Alternate sides. 8 per side."],
+    },
+    "tread-walk": {
+        name: "Comfortable treadmill walk", art: "tread",
+        how: ["0% incline, comfortable pace.", "You should be able to hold a conversation.", "Do 10 minutes; go up to 15 only if you feel good."],
+    },
+    cooldown: {
+        name: "Cooldown", art: "tread",
+        how: ["Slow your walking pace gradually over 5 minutes.", "Let your breathing return to normal.", "Finish with a sip of water."],
+    },
+    "gentle-walk": {
+        name: "Gentle walk", art: "tread",
+        how: ["5–10 minutes of easy walking, only if comfortable.", "Treadmill or outside; there is no pace target today."],
+    },
+    mobility: {
+        name: "Pain-free mobility", art: "mobility",
+        how: ["5 minutes of slow movement, staying pain-free.", "Shoulder rolls, cat–cow, hip circles, ankle circles.", "Breathe slowly; stop anything that hurts."],
+    },
+};
+const PROGRAM = {
+    mon: { title: "Upper Body A", kind: "strength", items: [
+            { ex: "tread-warm", sets: 1, dose: "5 min" },
+            { ex: "pushup", sets: 2, dose: "8–12 reps" },
+            { ex: "row", sets: 2, dose: "8–10 reps", note: "Manageable, controlled load" },
+            { ex: "curl", sets: 2, dose: "10 reps" },
+            { ex: "lateral", sets: 2, dose: "10–12 reps", note: "Light objects" },
+            { ex: "birddog", sets: 2, dose: "8 per side" },
+        ] },
+    tue: { title: "Cardio", kind: "cardio", items: [
+            { ex: "tread-warm", sets: 1, dose: "5 min" },
+            { ex: "tread-walk", sets: 1, dose: "10–15 min · 0% incline" },
+            { ex: "cooldown", sets: 1, dose: "5 min" },
+        ] },
+    wed: { title: "Lower Body & Core", kind: "strength", items: [
+            { ex: "gen-warm", sets: 1, dose: "5 min" },
+            { ex: "bridge", sets: 2, dose: "12 reps" },
+            { ex: "hinge", sets: 2, dose: "10 reps" },
+            { ex: "calf", sets: 2, dose: "12 reps" },
+            { ex: "birddog", sets: 2, dose: "8 per side" },
+            { ex: "deadbug", sets: 2, dose: "8 per side" },
+        ] },
+    thu: { title: "Recovery", kind: "recovery", items: [
+            { ex: "gentle-walk", sets: 1, dose: "5–10 min, if comfortable" },
+            { ex: "mobility", sets: 1, dose: "5 min" },
+        ] },
+    fri: { title: "Upper Body B", kind: "strength", items: [
+            { ex: "pushup", sets: 2, dose: "8–12 reps" },
+            { ex: "row", sets: 2, dose: "8–10 reps" },
+            { ex: "curl", sets: 2, dose: "10 reps" },
+            { ex: "lateral", sets: 2, dose: "10–12 reps" },
+            { ex: "birddog", sets: 2, dose: "8 per side" },
+        ] },
+    sat: { title: "Cardio", kind: "cardio", items: [
+            { ex: "tread-warm", sets: 1, dose: "5 min" },
+            { ex: "tread-walk", sets: 1, dose: "10–15 min · 0% incline" },
+            { ex: "cooldown", sets: 1, dose: "5 min" },
+        ] },
+    sun: { title: "Rest", kind: "rest", items: [] },
+};
+const PHASES = [
+    { weeks: [1, 2], name: "Foundation", text: "Learn each movement. Choose easy variations and finish every set with 2–3 reps still in the tank. Write down what you used in the log boxes." },
+    { weeks: [3, 4], name: "Consistency", text: "Keep the same plan. Focus on smooth, slow reps. If an exercise feels easy at the top of its rep range for two sessions in a row, note it. Changing anything is your call." },
+    { weeks: [5, 6], name: "Optional step-up", text: "Only if last week felt easy and pain-free, you may pick one small change: a lower push-up surface, one more rep inside the range, or a few extra treadmill minutes. Otherwise repeat the plan; that still counts as progress." },
+    { weeks: [7, 8], name: "Steady + review", text: "Hold what you have. In Week 8 compare your logs with Week 1 and decide what the next block should look like." },
+];
+const phaseOf = (w) => PHASES.find((p) => p.weeks.includes(w));
+const REST_TIPS = [
+    "Rest 60–90 seconds between strength sets; take up to 2 minutes if you need it.",
+    "Stop an exercise if you feel sharp or joint pain. Mild muscle effort is fine.",
+    "Warm up before Upper Body B the same way as Monday: 5 minutes of easy treadmill.",
+    "Breathe out on the effort, in on the return. Never hold your breath.",
+    "Sleep and meals are part of training. A missed session can simply be skipped.",
+];
+/* ------------------------------------------------- exercise art */
+function Art({ kind, label }) {
+    const id = "ah-" + kind;
+    const arrowDef = (React.createElement("defs", null,
+        React.createElement("marker", { id: id, viewBox: "0 0 10 10", refX: "6", refY: "5", markerWidth: "5", markerHeight: "5", orient: "auto-start-reverse" },
+            React.createElement("path", { d: "M0 0 L10 5 L0 10 z", className: "ah" }))));
+    const A = (d) => React.createElement("path", { className: "arw", d: d, markerEnd: `url(#${id})` });
+    const figs = {
+        pushup: (React.createElement("g", null,
+            React.createElement("line", { className: "prop", x1: "80", y1: "50", x2: "114", y2: "50" }),
+            React.createElement("line", { className: "prop", x1: "85", y1: "50", x2: "85", y2: "80" }),
+            React.createElement("line", { className: "prop", x1: "109", y1: "50", x2: "109", y2: "80" }),
+            React.createElement("polyline", { className: "fig", points: "16,79 46,63 72,47" }),
+            React.createElement("polyline", { className: "fig", points: "72,47 78,54 88,50" }),
+            React.createElement("circle", { className: "head", cx: "80", cy: "40", r: "6" }),
+            A("M52 44 L52 30"))),
+        row: (React.createElement("g", null,
+            React.createElement("polyline", { className: "fig", points: "48,80 54,66 52,54" }),
+            React.createElement("polyline", { className: "fig", points: "64,80 60,66 52,54" }),
+            React.createElement("polyline", { className: "fig", points: "52,54 80,40" }),
+            React.createElement("polyline", { className: "fig", points: "80,40 82,52 80,62" }),
+            React.createElement("circle", { className: "head", cx: "88", cy: "33", r: "6" }),
+            React.createElement("line", { className: "prop", x1: "62", y1: "62", x2: "98", y2: "62" }),
+            React.createElement("circle", { className: "plate", cx: "62", cy: "62", r: "7" }),
+            React.createElement("circle", { className: "plate", cx: "98", cy: "62", r: "7" }),
+            A("M108 70 L108 48"))),
+        curl: (React.createElement("g", null,
+            React.createElement("polyline", { className: "fig", points: "52,80 57,52" }),
+            React.createElement("polyline", { className: "fig", points: "68,80 63,52" }),
+            React.createElement("polyline", { className: "fig", points: "60,52 60,26" }),
+            React.createElement("circle", { className: "head", cx: "60", cy: "16", r: "7" }),
+            React.createElement("polyline", { className: "fig", points: "60,28 53,44 48,33" }),
+            React.createElement("polyline", { className: "fig", points: "60,28 67,44 72,33" }),
+            React.createElement("line", { className: "prop", x1: "38", y1: "33", x2: "82", y2: "33" }),
+            React.createElement("circle", { className: "plate", cx: "38", cy: "33", r: "6" }),
+            React.createElement("circle", { className: "plate", cx: "82", cy: "33", r: "6" }),
+            A("M92 50 Q100 40 92 28"))),
+        lateral: (React.createElement("g", null,
+            React.createElement("polyline", { className: "fig", points: "52,80 57,52" }),
+            React.createElement("polyline", { className: "fig", points: "68,80 63,52" }),
+            React.createElement("polyline", { className: "fig", points: "60,52 60,26" }),
+            React.createElement("circle", { className: "head", cx: "60", cy: "16", r: "7" }),
+            React.createElement("polyline", { className: "fig", points: "60,30 86,31" }),
+            React.createElement("polyline", { className: "fig", points: "60,30 34,31" }),
+            React.createElement("rect", { className: "plate", x: "86", y: "25", width: "6", height: "12", rx: "2" }),
+            React.createElement("rect", { className: "plate", x: "28", y: "25", width: "6", height: "12", rx: "2" }),
+            A("M100 50 L100 30"),
+            A("M20 50 L20 30"))),
+        birddog: (React.createElement("g", null,
+            React.createElement("polyline", { className: "fig", points: "40,80 40,58" }),
+            React.createElement("polyline", { className: "fig", points: "70,58 70,80 86,80" }),
+            React.createElement("polyline", { className: "fig", points: "40,58 70,58" }),
+            React.createElement("polyline", { className: "fig", points: "40,58 12,60" }),
+            React.createElement("polyline", { className: "fig", points: "70,58 106,52" }),
+            React.createElement("circle", { className: "head", cx: "31", cy: "49", r: "6" }),
+            A("M58 46 L58 34"))),
+        bridge: (React.createElement("g", null,
+            React.createElement("circle", { className: "head", cx: "14", cy: "73", r: "6" }),
+            React.createElement("polyline", { className: "fig", points: "22,76 58,56" }),
+            React.createElement("polyline", { className: "fig", points: "58,56 78,52 88,80" }),
+            React.createElement("polyline", { className: "fig", points: "26,79 46,80" }),
+            A("M58 80 L58 64"))),
+        hinge: (React.createElement("g", null,
+            React.createElement("polyline", { className: "fig", points: "56,80 54,64 46,50" }),
+            React.createElement("polyline", { className: "fig", points: "66,80 60,64 46,50" }),
+            React.createElement("polyline", { className: "fig", points: "46,50 78,38" }),
+            React.createElement("polyline", { className: "fig", points: "76,39 62,47 50,50" }),
+            React.createElement("circle", { className: "head", cx: "86", cy: "32", r: "6" }),
+            A("M34 56 Q24 44 34 32"))),
+        calf: (React.createElement("g", null,
+            React.createElement("line", { className: "prop", x1: "96", y1: "8", x2: "96", y2: "80" }),
+            React.createElement("polyline", { className: "fig", points: "57,72 57,50 57,24" }),
+            React.createElement("polyline", { className: "fig", points: "57,72 63,80" }),
+            React.createElement("circle", { className: "head", cx: "57", cy: "15", r: "7" }),
+            React.createElement("polyline", { className: "fig", points: "57,28 76,36 94,34" }),
+            A("M40 78 L40 58"))),
+        deadbug: (React.createElement("g", null,
+            React.createElement("circle", { className: "head", cx: "14", cy: "72", r: "6" }),
+            React.createElement("polyline", { className: "fig", points: "22,74 56,74" }),
+            React.createElement("polyline", { className: "fig", points: "26,74 28,46" }),
+            React.createElement("polyline", { className: "fig", points: "24,74 6,56" }),
+            React.createElement("polyline", { className: "fig", points: "56,74 64,52 80,52" }),
+            React.createElement("polyline", { className: "fig", points: "56,74 102,68" }),
+            A("M104 56 Q108 64 104 70"))),
+        tread: (React.createElement("g", null,
+            React.createElement("line", { className: "prop", x1: "12", y1: "74", x2: "100", y2: "74" }),
+            React.createElement("circle", { className: "plate", cx: "16", cy: "77", r: "3" }),
+            React.createElement("circle", { className: "plate", cx: "96", cy: "77", r: "3" }),
+            React.createElement("polyline", { className: "prop", points: "100,74 106,30 92,32" }),
+            React.createElement("circle", { className: "head", cx: "54", cy: "14", r: "7" }),
+            React.createElement("polyline", { className: "fig", points: "54,22 54,46" }),
+            React.createElement("polyline", { className: "fig", points: "54,46 46,58 40,71" }),
+            React.createElement("polyline", { className: "fig", points: "54,46 61,58 67,71" }),
+            React.createElement("polyline", { className: "fig", points: "54,27 46,38 50,46" }),
+            React.createElement("polyline", { className: "fig", points: "54,27 62,37 70,34" }),
+            React.createElement("path", { className: "arw", d: "M6 40 L22 40 M4 50 L20 50 M8 60 L22 60" }))),
+        march: (React.createElement("g", null,
+            React.createElement("circle", { className: "head", cx: "56", cy: "14", r: "7" }),
+            React.createElement("polyline", { className: "fig", points: "56,22 56,48" }),
+            React.createElement("polyline", { className: "fig", points: "56,48 54,80" }),
+            React.createElement("polyline", { className: "fig", points: "56,48 72,52 70,68" }),
+            React.createElement("polyline", { className: "fig", points: "56,27 46,40 48,48" }),
+            React.createElement("polyline", { className: "fig", points: "56,27 66,36 70,26" }),
+            A("M86 70 L86 50"))),
+        mobility: (React.createElement("g", null,
+            React.createElement("circle", { className: "head", cx: "60", cy: "24", r: "7" }),
+            React.createElement("polyline", { className: "fig", points: "60,32 60,58" }),
+            React.createElement("polyline", { className: "fig", points: "60,58 52,80" }),
+            React.createElement("polyline", { className: "fig", points: "60,58 68,80" }),
+            React.createElement("polyline", { className: "fig", points: "60,36 46,18" }),
+            React.createElement("polyline", { className: "fig", points: "60,36 74,18" }),
+            React.createElement("path", { className: "arw", d: "M30 48 A30 30 0 1 1 90 48", markerEnd: `url(#${id})` }))),
+    };
+    return (React.createElement("svg", { className: "art", viewBox: "0 0 120 90", role: "img", "aria-label": label },
+        arrowDef,
+        React.createElement("line", { className: "floor", x1: "2", y1: "81", x2: "118", y2: "81" }),
+        figs[kind]));
+}
+/* ------------------------------------------------- storage */
+const KEY = "daily-quest.v1";
+function loadState() {
+    try {
+        const r = localStorage.getItem(KEY);
+        return r ? JSON.parse(r) : null;
+    }
+    catch (e) {
+        return null;
+    }
+}
+function saveState(s) {
+    try {
+        localStorage.setItem(KEY, JSON.stringify(s));
+        return true;
+    }
+    catch (e) {
+        return false;
+    }
+}
+// Supabase browser configuration: use only the publishable key here.
+const SUPABASE_URL = "https://gmrskxilylbxewvwtryh.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tP1ivppV_JRuSsONWXN2nQ_XRgkTzke";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+function exampleHomework() {
+    const d = (n) => { const x = new Date(); x.setDate(x.getDate() + n); return ymd(x); };
+    return [
+        { id: uid(), title: "Kinematics problem set (Ch. 3)", subject: "Physics", deadline: d(2), time: "09:00", priority: "high", notes: "Questions 1–12. Show units on every answer.", done: false, example: true, created: Date.now() },
+        { id: uid(), title: "Quadratic equations worksheet", subject: "Mathematics", deadline: d(4), time: "09:00", priority: "medium", notes: "", done: false, example: true, created: Date.now() },
+        { id: uid(), title: "Buy a new notebook", subject: "Other", deadline: d(6), time: "", priority: "low", notes: "", done: false, example: true, created: Date.now() },
+    ];
+}
+function initialState() {
+    return {
+        v: 1,
+        schedule: defaultSchedule(),
+        done: {},
+        late: {},
+        workout: { week: 1, sets: {}, logs: {} },
+        homework: exampleHomework(),
+        settings: { name: "", h12: false, bedtime: "21:00", startDate: "" },
+    };
+}
+function hydrate(raw) {
+    const base = initialState();
+    if (!raw || typeof raw !== "object")
+        return base;
+    return {
+        ...base, ...raw,
+        schedule: { ...base.schedule, ...(raw.schedule || {}) },
+        workout: { ...base.workout, ...(raw.workout || {}) },
+        settings: { ...base.settings, ...(raw.settings || {}) },
+        homework: Array.isArray(raw.homework) ? raw.homework : base.homework,
+        done: raw.done || {}, late: raw.late || {},
+    };
+}
+/* ------------------------------------------------- selectors */
+function getTasks(state, day, wk) {
+    const list = [...(state.schedule[day] || [])].sort((a, b) => toMin(a.start) - toMin(b.start));
+    const lateDefault = state.settings.bedtime === "22:00";
+    const lateMap = state.late[wk] || {};
+    const late = day in lateMap ? lateMap[day] : lateDefault;
+    if (late && list.length) {
+        const last = list[list.length - 1];
+        if (toMin(last.end) < 22 * 60)
+            list.push({ id: `${day}-late`, start: last.end, end: "22:00", title: "Late wind-down", cat: "free", notes: "Extra hour before bed. Turn it off in the day header.", virtual: true });
+    }
+    return list;
+}
+function isLate(state, day, wk) {
+    const m = state.late[wk] || {};
+    return day in m ? m[day] : state.settings.bedtime === "22:00";
+}
+function dayStats(state, day, wk) {
+    const tasks = getTasks(state, day, wk);
+    const d = state.done[wk] || {};
+    const done = tasks.filter((t) => d[t.id]).length;
+    return { done, total: tasks.length, pct: tasks.length ? Math.round((done / tasks.length) * 100) : 0 };
+}
+function weekStats(state, wk) {
+    let done = 0, total = 0;
+    DAYS.forEach((x) => { const s = dayStats(state, x.key, wk); done += s.done; total += s.total; });
+    return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+}
+function workoutDay(state, week, day) {
+    const p = PROGRAM[day];
+    const sets = state.workout.sets[`${week}-${day}`] || {};
+    let doneSets = 0, totalSets = 0, doneEx = 0;
+    p.items.forEach((it, i) => {
+        const n = Math.min(sets[i] || 0, it.sets);
+        doneSets += n;
+        totalSets += it.sets;
+        if (n >= it.sets)
+            doneEx++;
+    });
+    return { doneSets, totalSets, doneEx, totalEx: p.items.length, pct: totalSets ? Math.round((doneSets / totalSets) * 100) : 0, complete: totalSets > 0 && doneSets >= totalSets };
+}
+function workoutWeek(state, week) {
+    let d = 0, t = 0, days = 0, cardio = 0, trainDays = 0;
+    DAYS.forEach((x) => {
+        const s = workoutDay(state, week, x.key);
+        d += s.doneSets;
+        t += s.totalSets;
+        if (s.totalSets)
+            trainDays++;
+        if (s.complete) {
+            days++;
+            if (PROGRAM[x.key].kind === "cardio")
+                cardio++;
+        }
+    });
+    return { pct: t ? Math.round((d / t) * 100) : 0, days, trainDays, cardio };
+}
+function suggestedWeek(startDate) {
+    if (!startDate)
+        return null;
+    const [y, m, d] = startDate.split("-").map(Number);
+    const start = new Date(y, m - 1, d);
+    const diff = Math.floor((Date.now() - start.getTime()) / 86400000);
+    if (diff < 0)
+        return 1;
+    return Math.min(8, Math.floor(diff / 7) + 1);
+}
+/* ------------------------------------------------- hooks */
+function useNow(interval = 1000) {
+    const [now, setNow] = useState(() => new Date());
+    useEffect(() => { const t = setInterval(() => setNow(new Date()), interval); return () => clearInterval(t); }, [interval]);
+    return now;
+}
+const ROUTES = [
+    { id: "dashboard", label: "Dashboard", icon: "LayoutDashboard" },
+    { id: "timetable", label: "Weekly Timetable", short: "Timetable", icon: "CalendarDays" },
+    { id: "workout", label: "Workout Planner", short: "Workout", icon: "Dumbbell" },
+    { id: "homework", label: "Homework Tracker", short: "Homework", icon: "NotebookPen" },
+    { id: "progress", label: "Progress", icon: "ChartColumn" },
+    { id: "prefs", label: "Settings", icon: "Settings" },
+];
+function useRoute() {
+    const read = () => { const h = (location.hash || "").replace("#", ""); return ROUTES.some((r) => r.id === h) ? h : "dashboard"; };
+    const [route, setRoute] = useState(read);
+    useEffect(() => { const f = () => setRoute(read()); window.addEventListener("hashchange", f); return () => window.removeEventListener("hashchange", f); }, []);
+    const go = (r) => { var _a; if (location.hash !== "#" + r)
+        location.hash = r; setRoute(r); try {
+        (_a = document.querySelector(".main")) === null || _a === void 0 ? void 0 : _a.scrollTo({ top: 0 });
+        window.scrollTo({ top: 0 });
+    }
+    catch (e) { } };
+    return [route, go];
+}
+/* ------------------------------------------------- small UI */
+function Progress({ pct, tone = "accent", size = "md", label }) {
+    return (React.createElement("div", { className: `bar bar-${size}`, role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": pct, "aria-label": label },
+        React.createElement("i", { className: `fill-${tone}`, style: { width: pct + "%" } })));
+}
+function Ring({ pct, size = 64, stroke = 7, tone = "accent", children }) {
+    const r = (size - stroke) / 2, c = 2 * Math.PI * r;
+    return (React.createElement("div", { className: "ring", style: { width: size, height: size } },
+        React.createElement("svg", { width: size, height: size, viewBox: `0 0 ${size} ${size}`, "aria-hidden": "true" },
+            React.createElement("circle", { cx: size / 2, cy: size / 2, r: r, className: "ring-bg", strokeWidth: stroke }),
+            React.createElement("circle", { cx: size / 2, cy: size / 2, r: r, className: `ring-fg tone-${tone}`, strokeWidth: stroke, strokeDasharray: c, strokeDashoffset: c - (c * pct) / 100, transform: `rotate(-90 ${size / 2} ${size / 2})` })),
+        React.createElement("div", { className: "ring-in" }, children)));
+}
+function Check({ checked, onChange, label, tone }) {
+    return (React.createElement("button", { type: "button", className: `check ${checked ? "on" : ""} ${tone ? "tone-" + tone : ""}`, role: "checkbox", "aria-checked": checked, "aria-label": label, onClick: onChange },
+        React.createElement(Icon, { name: "Check", size: 14, strokeWidth: 3.2 })));
+}
+function Modal({ title, onClose, children, footer }) {
+    useEffect(() => {
+        const f = (e) => { if (e.key === "Escape")
+            onClose(); };
+        window.addEventListener("keydown", f);
+        return () => window.removeEventListener("keydown", f);
+    }, [onClose]);
+    return (React.createElement("div", { className: "scrim", onMouseDown: (e) => { if (e.target === e.currentTarget)
+            onClose(); } },
+        React.createElement("div", { className: "modal", role: "dialog", "aria-modal": "true", "aria-label": title },
+            React.createElement("div", { className: "modal-head" },
+                React.createElement("h3", null, title),
+                React.createElement("button", { className: "icon-btn", onClick: onClose, "aria-label": "Close" },
+                    React.createElement(Icon, { name: "X" }))),
+            React.createElement("div", { className: "modal-body" }, children),
+            footer && React.createElement("div", { className: "modal-foot" }, footer))));
+}
+function Empty({ icon, title, text, action }) {
+    return (React.createElement("div", { className: "empty" },
+        React.createElement("div", { className: "empty-ic" },
+            React.createElement(Icon, { name: icon, size: 26 })),
+        React.createElement("h4", null, title),
+        React.createElement("p", null, text),
+        action));
+}
+function SectionHead({ eyebrow, title, right }) {
+    return (React.createElement("div", { className: "sec-head" },
+        React.createElement("div", null,
+            eyebrow && React.createElement("div", { className: "eyebrow" }, eyebrow),
+            React.createElement("h2", null, title)),
+        right));
+}
+/* ------------------------------------------------- Clock */
+function LiveClock({ h12 }) {
+    const now = useNow(1000);
+    let h = now.getHours();
+    const suffix = h12 ? (h >= 12 ? "PM" : "AM") : "";
+    if (h12)
+        h = h % 12 || 12;
+    return (React.createElement("div", { className: "clock", "aria-live": "off" },
+        React.createElement("span", null,
+            pad(h),
+            ":",
+            pad(now.getMinutes())),
+        React.createElement("span", { className: "clock-s" }, pad(now.getSeconds())),
+        suffix && React.createElement("span", { className: "clock-ap" }, suffix)));
+}
+/* ------------------------------------------------- Dashboard */
+function greetingFor(h) {
+    if (h >= 4 && h < 12)
+        return "Good morning";
+    if (h >= 12 && h < 17)
+        return "Good afternoon";
+    if (h >= 17 && h < 22)
+        return "Good evening";
+    return "Good night";
+}
+function dueLabel(hw) {
+    if (!hw.deadline)
+        return { text: "No deadline", tone: "muted" };
+    const [y, m, d] = hw.deadline.split("-").map(Number);
+    const due = new Date(y, m - 1, d);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const days = Math.round((due - today) / 86400000);
+    if (hw.done)
+        return { text: "Completed", tone: "good" };
+    if (days < 0)
+        return { text: `Overdue by ${-days} day${days === -1 ? "" : "s"}`, tone: "bad" };
+    if (days === 0)
+        return { text: "Due today" + (hw.time ? ` · ${hw.time}` : ""), tone: "warn" };
+    if (days === 1)
+        return { text: "Due tomorrow", tone: "warn" };
+    return { text: `Due in ${days} days`, tone: "muted" };
+}
+function Dashboard({ state, ctx }) {
+    const { now, wk, todayKey, toggleTask, go, openDay } = ctx;
+    const h12 = state.settings.h12;
+    const tasks = getTasks(state, todayKey, wk);
+    const ds = dayStats(state, todayKey, wk);
+    const ws = weekStats(state, wk);
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const doneMap = state.done[wk] || {};
+    const upcoming = tasks.filter((t) => toMin(t.end) > nowMin && !doneMap[t.id]).slice(0, 4);
+    const current = tasks.find((t) => toMin(t.start) <= nowMin && nowMin < toMin(t.end));
+    const prog = PROGRAM[todayKey];
+    const week = state.workout.week;
+    const wd = workoutDay(state, week, todayKey);
+    const deadlines = state.homework.filter((h) => !h.done).sort((a, b) => (a.deadline || "9999").localeCompare(b.deadline || "9999")).slice(0, 4);
+    const name = state.settings.name.trim();
+    const dateStr = now.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+    return (React.createElement("div", { className: "page" },
+        React.createElement("div", { className: "dash-hero" },
+            React.createElement("section", { className: "card hero-card" },
+                React.createElement("div", { className: "hero-top" },
+                    React.createElement("div", null,
+                        React.createElement("div", { className: "eyebrow" },
+                            DAY[todayKey].name,
+                            " \u00B7 ",
+                            dateStr),
+                        React.createElement("h1", null,
+                            greetingFor(now.getHours()),
+                            name ? `, ${name}` : ""),
+                        React.createElement("p", { className: "hero-sub" },
+                            "Today's quest: ",
+                            React.createElement("strong", null, DAY[todayKey].theme))),
+                    React.createElement(LiveClock, { h12: h12 })),
+                React.createElement("div", { className: "hero-now" }, current ? (React.createElement("button", { className: `now-chip cat-${current.cat}`, onClick: () => openDay(todayKey) },
+                    React.createElement("span", { className: "pulse" }),
+                    React.createElement("span", null,
+                        "Now: ",
+                        React.createElement("strong", null, current.title)),
+                    React.createElement("span", { className: "mono dim" },
+                        "until ",
+                        fmtT(current.end, h12)),
+                    React.createElement(Icon, { name: "ChevronRight", size: 16 }))) : (React.createElement("div", { className: "now-chip cat-free" },
+                    React.createElement(Icon, { name: "Moon", size: 16 }),
+                    React.createElement("span", null,
+                        "Outside today's schedule. Wake-up is ",
+                        fmtT(DAY[todayKey].wake, h12),
+                        "."))))),
+            React.createElement("section", { className: "card prog-card" },
+                React.createElement(Ring, { pct: ds.pct, size: 112, stroke: 10, tone: ds.pct === 100 ? "good" : "accent" },
+                    React.createElement("div", { className: "ring-num" },
+                        ds.pct,
+                        React.createElement("small", null, "%"))),
+                React.createElement("div", { className: "prog-meta" },
+                    React.createElement("div", { className: "eyebrow" }, "Today"),
+                    React.createElement("div", { className: "big-line" },
+                        ds.done,
+                        " of ",
+                        ds.total,
+                        " tasks done"),
+                    React.createElement(Progress, { pct: ds.pct, tone: ds.pct === 100 ? "good" : "accent", label: "Today's progress" }),
+                    React.createElement("div", { className: "small dim mt8" },
+                        "This week: ",
+                        ws.pct,
+                        "% \u00B7 ",
+                        ws.done,
+                        "/",
+                        ws.total),
+                    React.createElement(Progress, { pct: ws.pct, size: "sm", tone: "purple", label: "Weekly progress" })))),
+        React.createElement("div", { className: "dash-grid" },
+            React.createElement("section", { className: "card" },
+                React.createElement(SectionHead, { eyebrow: "Today", title: "Up next", right: React.createElement("button", { className: "btn ghost sm", onClick: () => openDay(todayKey) },
+                        "Full day ",
+                        React.createElement(Icon, { name: "ChevronRight", size: 16 })) }),
+                upcoming.length ? (React.createElement("ul", { className: "mini-list" }, upcoming.map((t) => (React.createElement("li", { key: t.id, className: `mini cat-${t.cat}` },
+                    React.createElement(Check, { checked: !!doneMap[t.id], onChange: () => toggleTask(todayKey, t.id), label: `Mark ${t.title} complete` }),
+                    React.createElement("span", { className: "mini-time mono" }, fmtT(t.start, h12)),
+                    React.createElement("span", { className: "mini-title" }, t.title),
+                    current && current.id === t.id && React.createElement("span", { className: "now-pill" }, "Now"),
+                    React.createElement("span", { className: "dot", "aria-hidden": "true" })))))) : (React.createElement(Empty, { icon: "Trophy", title: "Nothing left for today", text: ds.pct === 100 ? "Every task is checked off. Enjoy the rest of your evening." : "The remaining blocks have passed. You can still check them off in the timetable." }))),
+            React.createElement("section", { className: "card" },
+                React.createElement(SectionHead, { eyebrow: `Workout · Week ${week}`, title: prog.kind === "rest" ? "Rest day" : prog.title, right: React.createElement("button", { className: "btn ghost sm", onClick: () => go("workout") },
+                        "Open ",
+                        React.createElement(Icon, { name: "ChevronRight", size: 16 })) }),
+                prog.kind === "rest" ? (React.createElement(Empty, { icon: "Bed", title: "No training today", text: "Sunday is for recovery. Light walking is fine if you feel like it." })) : (React.createElement("div", { className: "wo-today" },
+                    React.createElement("div", { className: "wo-today-top" },
+                        React.createElement(Ring, { pct: wd.pct, size: 60, stroke: 6, tone: "good" },
+                            React.createElement("span", { className: "ring-small" },
+                                wd.doneEx,
+                                "/",
+                                wd.totalEx)),
+                        React.createElement("div", null,
+                            React.createElement("div", { className: "big-line" }, wd.complete ? "Workout complete" : `${wd.totalEx} exercises`),
+                            React.createElement("div", { className: "small dim" }, tasks.find((t) => t.cat === "workout") ? `Planned ${fmtT(tasks.find((t) => t.cat === "workout").start, h12)}` : ""))),
+                    React.createElement("ul", { className: "wo-chips" }, prog.items.map((it, i) => React.createElement("li", { key: i },
+                        EX[it.ex].name,
+                        React.createElement("span", { className: "mono dim" },
+                            " ",
+                            it.sets > 1 ? `${it.sets} × ${it.dose}` : it.dose))))))),
+            React.createElement("section", { className: "card" },
+                React.createElement(SectionHead, { eyebrow: "Homework", title: "Upcoming deadlines", right: React.createElement("button", { className: "btn ghost sm", onClick: () => go("homework") },
+                        "All ",
+                        React.createElement(Icon, { name: "ChevronRight", size: 16 })) }),
+                deadlines.length ? (React.createElement("ul", { className: "dl-list" }, deadlines.map((h) => {
+                    const l = dueLabel(h);
+                    return (React.createElement("li", { key: h.id },
+                        React.createElement("span", { className: `subj subj-${h.subject.slice(0, 4).toLowerCase()}` }, h.subject === "Mathematics" ? "Math" : h.subject),
+                        React.createElement("span", { className: "dl-title" }, h.title),
+                        React.createElement("span", { className: `due tone-${l.tone}` }, l.text)));
+                }))) : (React.createElement(Empty, { icon: "CircleCheck", title: "All caught up", text: "No open homework. Add a task when a new one comes in.", action: React.createElement("button", { className: "btn sm", onClick: () => go("homework") },
+                        React.createElement(Icon, { name: "Plus", size: 16 }),
+                        "Add homework") })))),
+        React.createElement("section", { className: "card" },
+            React.createElement(SectionHead, { eyebrow: "This week", title: "Week overview", right: React.createElement("span", { className: "small dim" },
+                    ws.pct,
+                    "% complete") }),
+            React.createElement("div", { className: "week-strip" }, DAYS.map((d) => {
+                const s = dayStats(state, d.key, wk);
+                const p = PROGRAM[d.key];
+                const hasClass = state.schedule[d.key].some((t) => t.cat === "class");
+                return (React.createElement("button", { key: d.key, className: `wk-day ${d.key === todayKey ? "is-today" : ""}`, onClick: () => openDay(d.key), "aria-label": `${d.name}, ${s.pct}% complete` },
+                    React.createElement("div", { className: "wk-top" },
+                        React.createElement("span", { className: "wk-name" }, d.short),
+                        d.key === todayKey && React.createElement("span", { className: "today-pill" }, "Today")),
+                    React.createElement("div", { className: "wk-theme" }, d.theme),
+                    React.createElement("div", { className: "wk-icons" },
+                        hasClass && React.createElement("span", { className: "ico-pill c-class", title: "Class" },
+                            React.createElement(Icon, { name: "GraduationCap", size: 13 })),
+                        p.kind !== "rest" && React.createElement("span", { className: "ico-pill c-workout", title: p.title },
+                            React.createElement(Icon, { name: p.kind === "cardio" ? "HeartPulse" : p.kind === "recovery" ? "Footprints" : "Dumbbell", size: 13 })),
+                        React.createElement("span", { className: "ico-pill c-gaming", title: "Gaming" },
+                            React.createElement(Icon, { name: "Gamepad2", size: 13 }))),
+                    React.createElement(Progress, { pct: s.pct, size: "sm", tone: s.pct === 100 ? "good" : "accent", label: `${d.name} progress` }),
+                    React.createElement("div", { className: "wk-pct mono" },
+                        s.pct,
+                        "%")));
+            })))));
+}
+/* ------------------------------------------------- Timetable */
+function TaskEditor({ day, task, isNew, onSave, onDelete, onExtend, onClose, h12 }) {
+    const [f, setF] = useState(() => ({ title: (task === null || task === void 0 ? void 0 : task.title) || "", cat: (task === null || task === void 0 ? void 0 : task.cat) || "study", start: (task === null || task === void 0 ? void 0 : task.start) || "12:00", end: (task === null || task === void 0 ? void 0 : task.end) || "13:00", notes: (task === null || task === void 0 ? void 0 : task.notes) || "" }));
+    const [err, setErr] = useState("");
+    const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+    const submit = (e) => {
+        e && e.preventDefault();
+        if (!f.title.trim())
+            return setErr("Give the task a name.");
+        if (!f.start || !f.end)
+            return setErr("Set both a start and an end time.");
+        if (toMin(f.end) <= toMin(f.start))
+            return setErr("The end time must be later than the start time.");
+        onSave({ ...f, title: f.title.trim() });
+    };
+    const canExtend = !isNew && (task.cat === "study" || task.cat === "class");
+    return (React.createElement(Modal, { title: isNew ? `Add task · ${DAY[day].name}` : "Edit task", onClose: onClose, footer: React.createElement(React.Fragment, null,
+            !isNew && React.createElement("button", { className: "btn danger ghost", onClick: onDelete },
+                React.createElement(Icon, { name: "Trash2", size: 16 }),
+                "Delete"),
+            React.createElement("span", { className: "grow" }),
+            React.createElement("button", { className: "btn ghost", onClick: onClose }, "Cancel"),
+            React.createElement("button", { className: "btn primary", onClick: submit }, isNew ? "Add task" : "Save changes")) },
+        React.createElement("form", { onSubmit: submit, className: "form" },
+            React.createElement("label", { className: "field" },
+                React.createElement("span", null, "Task name"),
+                React.createElement("input", { id: "te-title", value: f.title, onChange: set("title"), placeholder: "e.g. Physics homework", autoFocus: true })),
+            React.createElement("div", { className: "row2" },
+                React.createElement("label", { className: "field" },
+                    React.createElement("span", null, "Start"),
+                    React.createElement("input", { id: "te-start", type: "time", value: f.start, onChange: set("start") })),
+                React.createElement("label", { className: "field" },
+                    React.createElement("span", null, "End"),
+                    React.createElement("input", { id: "te-end", type: "time", value: f.end, onChange: set("end") }))),
+            React.createElement("div", { className: "field" },
+                React.createElement("span", null, "Category"),
+                React.createElement("div", { className: "seg wrap" }, Object.entries(CATS).map(([k, c]) => (React.createElement("button", { type: "button", key: k, className: `seg-btn cat-${k} ${f.cat === k ? "on" : ""}`, onClick: () => setF({ ...f, cat: k }), "aria-pressed": f.cat === k },
+                    React.createElement("span", { className: "dot" }),
+                    c.label))))),
+            React.createElement("label", { className: "field" },
+                React.createElement("span", null,
+                    "Notes ",
+                    React.createElement("em", null, "optional")),
+                React.createElement("textarea", { id: "te-notes", rows: "3", value: f.notes, onChange: set("notes"), placeholder: "Anything to remember for this block" })),
+            err && React.createElement("div", { className: "form-err", role: "alert" },
+                React.createElement(Icon, { name: "TriangleAlert", size: 16 }),
+                err)),
+        canExtend && (React.createElement("div", { className: "extend" },
+            React.createElement("div", { className: "extend-head" },
+                React.createElement(Icon, { name: "Hourglass", size: 16 }),
+                React.createElement("strong", null, "Running long?")),
+            React.createElement("p", { className: "small dim" }, "Extend this block and push the start of the next block back. Your gaming and free time shift, they don't disappear."),
+            React.createElement("div", { className: "seg" }, [15, 30, 60].map((m) => React.createElement("button", { key: m, type: "button", className: "seg-btn", onClick: () => onExtend(m) },
+                "+",
+                m,
+                " min")))))));
+}
+function Timetable({ state, ctx }) {
+    const { now, wk, todayKey, toggleTask, selDay, setSelDay, update, toast, confirm } = ctx;
+    const h12 = state.settings.h12;
+    const [editing, setEditing] = useState(null); // {task} | {isNew:true}
+    const day = selDay;
+    const tasks = getTasks(state, day, wk);
+    const doneMap = state.done[wk] || {};
+    const ds = dayStats(state, day, wk);
+    const isToday = day === todayKey;
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const late = isLate(state, day, wk);
+    const totals = useMemo(() => {
+        const o = {};
+        tasks.forEach((t) => { o[t.cat] = (o[t.cat] || 0) + toMin(t.end) - toMin(t.start); });
+        return o;
+    }, [tasks]);
+    const saveTask = (data) => {
+        if (editing.isNew) {
+            update((s) => ({ ...s, schedule: { ...s.schedule, [day]: [...s.schedule[day], { id: `${day}-${uid()}`, ...data }] } }));
+            toast(`Added “${data.title}” to ${DAY[day].name}`);
+        }
+        else {
+            update((s) => ({ ...s, schedule: { ...s.schedule, [day]: s.schedule[day].map((t) => (t.id === editing.task.id ? { ...t, ...data } : t)) } }));
+            toast("Task updated");
+        }
+        setEditing(null);
+    };
+    const deleteTask = () => {
+        const t = editing.task;
+        setEditing(null);
+        confirm({ title: `Delete “${t.title}”?`, body: `It will be removed from every ${DAY[day].name}. You can restore the original day later with “Reset day”.`, label: "Delete task", danger: true,
+            onConfirm: () => { update((s) => ({ ...s, schedule: { ...s.schedule, [day]: s.schedule[day].filter((x) => x.id !== t.id) } })); toast("Task deleted"); } });
+    };
+    const extend = (mins) => {
+        const id = editing.task.id;
+        let msg = "";
+        update((s) => {
+            const list = [...s.schedule[day]].sort((a, b) => toMin(a.start) - toMin(b.start)).map((t) => ({ ...t }));
+            const i = list.findIndex((t) => t.id === id);
+            if (i < 0)
+                return s;
+            const t = list[i];
+            const newEnd = Math.min(toMin(t.end) + mins, 23 * 60 + 55);
+            t.end = toHHMM(newEnd);
+            const n = list[i + 1];
+            if (n && toMin(n.start) < newEnd) {
+                n.start = toHHMM(Math.min(newEnd, toMin(n.end) - 5));
+                msg = `${t.title} now ends ${fmtT(t.end, h12)}. ${n.title} starts ${fmtT(n.start, h12)}.`;
+            }
+            else
+                msg = `${t.title} now ends ${fmtT(t.end, h12)}.`;
+            return { ...s, schedule: { ...s.schedule, [day]: list } };
+        });
+        setEditing(null);
+        setTimeout(() => toast(msg || "Block extended"), 0);
+    };
+    const resetDay = () => confirm({ title: `Reset ${DAY[day].name}?`, body: "All time changes, added tasks and notes for this day go back to the original timetable. Checkmarks are kept.", label: "Reset day",
+        onConfirm: () => { update((s) => ({ ...s, schedule: { ...s.schedule, [day]: defaultDay(day) } })); toast(`${DAY[day].name} restored`); } });
+    const toggleLate = () => {
+        update((s) => ({ ...s, late: { ...s.late, [wk]: { ...(s.late[wk] || {}), [day]: !late } } }));
+        toast(late ? "Bedtime set to 21:00" : "Staying up until 22:00");
+    };
+    // where does "now" sit?
+    let nowIndex = -1, nowPct = 0, gapIndex = -1;
+    if (isToday) {
+        nowIndex = tasks.findIndex((t) => toMin(t.start) <= nowMin && nowMin < toMin(t.end));
+        if (nowIndex >= 0) {
+            const t = tasks[nowIndex];
+            nowPct = ((nowMin - toMin(t.start)) / (toMin(t.end) - toMin(t.start))) * 100;
+        }
+        else {
+            gapIndex = tasks.findIndex((t) => toMin(t.start) > nowMin);
+            if (gapIndex < 0)
+                gapIndex = tasks.length;
+        }
+    }
+    const nowLine = (React.createElement("li", { className: "now-line", key: "now-line", "aria-label": "Current time" },
+        React.createElement("span", { className: "mono" }, fmtT(toHHMM(nowMin), h12)),
+        React.createElement("i", null),
+        React.createElement("span", { className: "small" }, gapIndex === 0 ? "Before wake-up" : gapIndex === tasks.length ? "After bedtime · sleep well" : "Between blocks")));
+    return (React.createElement("div", { className: "page" },
+        React.createElement(SectionHead, { eyebrow: "Weekly timetable", title: "Your week, hour by hour" }),
+        React.createElement("div", { className: "day-tabs", role: "tablist", "aria-label": "Days of the week" }, DAYS.map((d) => {
+            const s = dayStats(state, d.key, wk);
+            return (React.createElement("button", { key: d.key, role: "tab", "aria-selected": day === d.key, className: `day-tab ${day === d.key ? "on" : ""} ${d.key === todayKey ? "is-today" : ""}`, onClick: () => setSelDay(d.key) },
+                React.createElement("span", { className: "dt-name" }, d.short),
+                React.createElement("span", { className: "dt-theme" }, d.theme),
+                React.createElement("span", { className: "dt-bar" },
+                    React.createElement("i", { style: { width: s.pct + "%" }, className: s.pct === 100 ? "fill-good" : "fill-accent" })),
+                d.key === todayKey && React.createElement("span", { className: "dt-today", "aria-label": "Today" })));
+        })),
+        React.createElement("div", { className: "tt-layout" },
+            React.createElement("section", { className: "card tt-main" },
+                React.createElement("div", { className: "day-head" },
+                    React.createElement("div", { className: "day-head-l" },
+                        React.createElement("div", { className: "eyebrow" }, isToday ? "Today" : DAY[day].name),
+                        React.createElement("h2", null,
+                            DAY[day].name,
+                            " \u00B7 ",
+                            DAY[day].theme),
+                        React.createElement("div", { className: "day-facts" },
+                            React.createElement("span", null,
+                                React.createElement(Icon, { name: "Sunrise", size: 15 }),
+                                "Wake ",
+                                fmtT(DAY[day].wake, h12)),
+                            React.createElement("span", null,
+                                React.createElement(Icon, { name: "Moon", size: 15 }),
+                                "Bed ",
+                                fmtT(late ? "22:00" : "21:00", h12)),
+                            React.createElement("span", null,
+                                React.createElement(Icon, { name: "CircleCheck", size: 15 }),
+                                ds.done,
+                                "/",
+                                ds.total,
+                                " done"))),
+                    React.createElement(Ring, { pct: ds.pct, size: 70, stroke: 7, tone: ds.pct === 100 ? "good" : "accent" },
+                        React.createElement("span", { className: "ring-small" },
+                            ds.pct,
+                            "%"))),
+                React.createElement(Progress, { pct: ds.pct, tone: ds.pct === 100 ? "good" : "accent", label: `${DAY[day].name} progress` }),
+                React.createElement("div", { className: "day-actions" },
+                    React.createElement("button", { className: "btn sm", onClick: () => setEditing({ isNew: true }) },
+                        React.createElement(Icon, { name: "Plus", size: 16 }),
+                        "Add task"),
+                    React.createElement("button", { className: `btn sm ${late ? "on" : ""}`, onClick: toggleLate, "aria-pressed": late },
+                        React.createElement(Icon, { name: "Moon", size: 16 }),
+                        late ? "Late night on (22:00)" : "Stay up until 22:00"),
+                    React.createElement("button", { className: "btn sm ghost", onClick: resetDay },
+                        React.createElement(Icon, { name: "RotateCcw", size: 16 }),
+                        "Reset day")),
+                React.createElement("ol", { className: "tasks" },
+                    tasks.map((t, i) => {
+                        const done = !!doneMap[t.id];
+                        const isNow = i === nowIndex;
+                        const dur = toMin(t.end) - toMin(t.start);
+                        return (React.createElement(React.Fragment, { key: t.id },
+                            gapIndex === i && nowLine,
+                            React.createElement("li", { className: `task cat-${t.cat} ${done ? "is-done" : ""} ${isNow ? "is-now" : ""}` },
+                                React.createElement(Check, { checked: done, onChange: () => toggleTask(day, t.id), label: `Mark ${t.title} complete` }),
+                                React.createElement("div", { className: "task-time mono" },
+                                    React.createElement("span", null, fmtT(t.start, h12)),
+                                    React.createElement("span", { className: "dim" }, fmtT(t.end, h12))),
+                                React.createElement("div", { className: "task-body" },
+                                    React.createElement("div", { className: "task-title-row" },
+                                        React.createElement("span", { className: "task-title" }, t.title),
+                                        isNow && React.createElement("span", { className: "now-pill" }, "Now")),
+                                    React.createElement("div", { className: "task-meta" },
+                                        React.createElement("span", { className: "cat-chip" },
+                                            React.createElement(Icon, { name: CATS[t.cat].icon, size: 13 }),
+                                            CATS[t.cat].label),
+                                        React.createElement("span", { className: "dim" }, fmtDur(dur)),
+                                        React.createElement("span", { className: `status ${done ? "tone-good" : "dim"}` }, done ? "Completed" : "Not completed")),
+                                    t.notes && React.createElement("div", { className: "task-note" },
+                                        React.createElement(Icon, { name: "StickyNote", size: 13 }),
+                                        t.notes),
+                                    isNow && React.createElement("div", { className: "elapsed", "aria-label": `${Math.round(nowPct)}% of this block elapsed` },
+                                        React.createElement("i", { style: { width: nowPct + "%" } }))),
+                                !t.virtual ? (React.createElement("button", { className: "icon-btn", onClick: () => setEditing({ task: t }), "aria-label": `Edit ${t.title}` },
+                                    React.createElement(Icon, { name: "Pencil", size: 16 }))) : React.createElement("span", { className: "icon-btn-sp" }))));
+                    }),
+                    gapIndex === tasks.length && tasks.length > 0 && nowLine),
+                !tasks.length && React.createElement(Empty, { icon: "CalendarClock", title: "No tasks on this day", text: "Add a block, or reset the day to bring back the original timetable.", action: React.createElement("button", { className: "btn sm", onClick: resetDay }, "Reset day") })),
+            React.createElement("aside", { className: "tt-side" },
+                React.createElement("section", { className: "card" },
+                    React.createElement("div", { className: "eyebrow" }, "Time split"),
+                    React.createElement("h3", { className: "h3" },
+                        "How ",
+                        DAY[day].name,
+                        " is spent"),
+                    React.createElement("ul", { className: "split" }, Object.keys(CATS).filter((k) => totals[k]).map((k) => (React.createElement("li", { key: k, className: `cat-${k}` },
+                        React.createElement("span", { className: "dot" }),
+                        React.createElement("span", null, CATS[k].label),
+                        React.createElement("span", { className: "mono" }, fmtDur(totals[k])))))),
+                    React.createElement("div", { className: "split-bar" }, Object.keys(CATS).filter((k) => totals[k]).map((k) => React.createElement("i", { key: k, className: `cat-${k}`, style: { flex: totals[k] } })))),
+                React.createElement("section", { className: "card tip-card" },
+                    React.createElement(Icon, { name: "Gamepad2", size: 20 }),
+                    React.createElement("p", null,
+                        React.createElement("strong", null, "Homework ran long?"),
+                        " Tap the pencil on a study block and use ",
+                        React.createElement("em", null, "+15 / +30 / +60 min"),
+                        ". The next block, often gaming, simply starts later.")))),
+        editing && (React.createElement(TaskEditor, { day: day, task: editing.task, isNew: !!editing.isNew, h12: h12, onSave: saveTask, onDelete: deleteTask, onExtend: extend, onClose: () => setEditing(null) }))));
+}
+/* ------------------------------------------------- Workout */
+function Workout({ state, ctx }) {
+    const { todayKey, update, toast } = ctx;
+    const week = state.workout.week;
+    const [day, setDay] = useState(todayKey);
+    const [open, setOpen] = useState({});
+    const prog = PROGRAM[day];
+    const key = `${week}-${day}`;
+    const sets = state.workout.sets[key] || {};
+    const wd = workoutDay(state, week, day);
+    const ww = workoutWeek(state, week);
+    const phase = phaseOf(week);
+    const sug = suggestedWeek(state.settings.startDate);
+    const setWeek = (w) => update((s) => ({ ...s, workout: { ...s.workout, week: w } }));
+    const setCount = (i, n) => {
+        const before = workoutDay(state, week, day).complete;
+        update((s) => {
+            const cur = { ...(s.workout.sets[key] || {}) };
+            cur[i] = n;
+            return { ...s, workout: { ...s.workout, sets: { ...s.workout.sets, [key]: cur } } };
+        });
+        const total = prog.items.reduce((a, it, j) => a + Math.min(j === i ? n : sets[j] || 0, it.sets), 0);
+        const all = prog.items.reduce((a, it) => a + it.sets, 0);
+        if (!before && total >= all)
+            toast(`${prog.title} complete. Nice work!`);
+    };
+    const setLog = (i, v) => update((s) => ({ ...s, workout: { ...s.workout, logs: { ...s.workout.logs, [`${key}-${i}`]: v } } }));
+    return (React.createElement("div", { className: "page" },
+        React.createElement(SectionHead, { eyebrow: "8-week home program", title: "Workout planner", right: sug && sug !== week ? React.createElement("button", { className: "btn sm", onClick: () => setWeek(sug) },
+                React.createElement(Icon, { name: "Target", size: 16 }),
+                "Go to current week (",
+                sug,
+                ")") : null }),
+        React.createElement("section", { className: "card" },
+            React.createElement("div", { className: "wk-select", role: "tablist", "aria-label": "Program week" }, Array.from({ length: 8 }, (_, i) => i + 1).map((w) => {
+                const s = workoutWeek(state, w);
+                return (React.createElement("button", { key: w, role: "tab", "aria-selected": week === w, className: `wk-btn ${week === w ? "on" : ""} ${s.pct === 100 ? "full" : ""}`, onClick: () => setWeek(w) },
+                    React.createElement("span", { className: "wk-btn-l" }, "Week"),
+                    React.createElement("span", { className: "wk-btn-n" }, w),
+                    React.createElement("span", { className: "wk-btn-bar" },
+                        React.createElement("i", { style: { width: s.pct + "%" } }))));
+            })),
+            React.createElement("div", { className: "phase" },
+                React.createElement("div", { className: "phase-tag" },
+                    "Weeks ",
+                    phase.weeks[0],
+                    "\u2013",
+                    phase.weeks[1],
+                    " \u00B7 ",
+                    phase.name),
+                React.createElement("p", null, phase.text),
+                React.createElement("div", { className: "phase-stats" },
+                    React.createElement("span", null,
+                        React.createElement("strong", null,
+                            ww.pct,
+                            "%"),
+                        " of week ",
+                        week),
+                    React.createElement("span", null,
+                        React.createElement("strong", null,
+                            ww.days,
+                            "/",
+                            ww.trainDays),
+                        " sessions done"),
+                    React.createElement("span", null,
+                        React.createElement("strong", null,
+                            ww.cardio,
+                            "/2"),
+                        " cardio")))),
+        React.createElement("div", { className: "wo-days", role: "tablist", "aria-label": "Workout day" }, DAYS.map((d) => {
+            const s = workoutDay(state, week, d.key);
+            const p = PROGRAM[d.key];
+            return (React.createElement("button", { key: d.key, role: "tab", "aria-selected": day === d.key, className: `wo-day ${day === d.key ? "on" : ""} ${s.complete ? "full" : ""}`, onClick: () => setDay(d.key) },
+                React.createElement("span", { className: "wo-day-n" },
+                    d.short,
+                    d.key === todayKey && React.createElement("i", { className: "today-dot" })),
+                React.createElement("span", { className: "wo-day-t" }, p.title),
+                p.kind !== "rest" ? React.createElement("span", { className: "wo-day-p mono" }, s.complete ? React.createElement(Icon, { name: "Check", size: 14, strokeWidth: 3 }) : `${s.pct}%`) : React.createElement("span", { className: "wo-day-p" },
+                    React.createElement(Icon, { name: "Bed", size: 14 }))));
+        })),
+        React.createElement("div", { className: "wo-layout" },
+            React.createElement("section", { className: "card wo-main" },
+                React.createElement("div", { className: "day-head" },
+                    React.createElement("div", { className: "day-head-l" },
+                        React.createElement("div", { className: "eyebrow" },
+                            "Week ",
+                            week,
+                            " \u00B7 ",
+                            DAY[day].name),
+                        React.createElement("h2", null, prog.title),
+                        prog.kind !== "rest" && React.createElement("div", { className: "day-facts" },
+                            React.createElement("span", null,
+                                React.createElement(Icon, { name: "Dumbbell", size: 15 }),
+                                wd.totalEx,
+                                " exercises"),
+                            React.createElement("span", null,
+                                React.createElement(Icon, { name: "CircleCheck", size: 15 }),
+                                wd.doneSets,
+                                "/",
+                                wd.totalSets,
+                                " sets"))),
+                    prog.kind !== "rest" && React.createElement(Ring, { pct: wd.pct, size: 70, stroke: 7, tone: "good" },
+                        React.createElement("span", { className: "ring-small" },
+                            wd.pct,
+                            "%"))),
+                prog.kind !== "rest" && React.createElement(Progress, { pct: wd.pct, tone: "good", label: "Workout progress" }),
+                prog.kind === "rest" ? (React.createElement(Empty, { icon: "Bed", title: "Rest day", text: "No training on Sunday. Recovery is when your body adapts to the week's work. Light walking is fine if you feel like moving." })) : (React.createElement("ol", { className: "ex-list" }, prog.items.map((it, i) => {
+                    var _a;
+                    const ex = EX[it.ex];
+                    const n = Math.min(sets[i] || 0, it.sets);
+                    const done = n >= it.sets;
+                    const isOpen = (_a = open[`${day}-${i}`]) !== null && _a !== void 0 ? _a : false;
+                    return (React.createElement("li", { key: i, className: `ex ${done ? "is-done" : ""}` },
+                        React.createElement("div", { className: "ex-art" },
+                            React.createElement(Art, { kind: ex.art, label: `Illustration: ${ex.name}` })),
+                        React.createElement("div", { className: "ex-body" },
+                            React.createElement("div", { className: "ex-top" },
+                                React.createElement("div", { className: "ex-name-wrap" },
+                                    React.createElement("h4", { className: "ex-name" }, ex.name),
+                                    React.createElement("div", { className: "ex-dose" },
+                                        React.createElement("span", { className: "dose mono" }, it.sets > 1 ? `${it.sets} × ${it.dose}` : it.dose),
+                                        it.note && React.createElement("span", { className: "small dim" }, it.note))),
+                                React.createElement(Check, { checked: done, tone: "good", onChange: () => setCount(i, done ? 0 : it.sets), label: `Mark ${ex.name} complete` })),
+                            it.sets > 1 && (React.createElement("div", { className: "set-row" }, Array.from({ length: it.sets }, (_, s) => (React.createElement("button", { key: s, className: `set-btn ${s < n ? "on" : ""}`, "aria-pressed": s < n, onClick: () => setCount(i, s < n ? s : s + 1) },
+                                s < n && React.createElement(Icon, { name: "Check", size: 13, strokeWidth: 3 }),
+                                "Set ",
+                                s + 1))))),
+                            React.createElement("button", { className: "how-toggle", onClick: () => setOpen({ ...open, [`${day}-${i}`]: !isOpen }), "aria-expanded": isOpen },
+                                React.createElement(Icon, { name: "Info", size: 15 }),
+                                isOpen ? "Hide instructions" : "How to do it",
+                                React.createElement(Icon, { name: "ChevronRight", size: 15, className: isOpen ? "rot" : "" })),
+                            isOpen && React.createElement("ol", { className: "how" }, ex.how.map((h, k) => React.createElement("li", { key: k }, h))),
+                            React.createElement("label", { className: "log" },
+                                React.createElement("span", { className: "sr" },
+                                    "Log for ",
+                                    ex.name),
+                                React.createElement("input", { id: `log-${key}-${i}`, value: state.workout.logs[`${key}-${i}`] || "", onChange: (e) => setLog(i, e.target.value), placeholder: "Log: what you used or felt (e.g. bar only, 10 / 9)" })))));
+                })))),
+            React.createElement("aside", { className: "wo-side" },
+                React.createElement("section", { className: "card" },
+                    React.createElement("div", { className: "eyebrow" }, "Your equipment"),
+                    React.createElement("ul", { className: "equip" },
+                        React.createElement("li", null,
+                            React.createElement(Icon, { name: "Dumbbell", size: 16 }),
+                            "EZ curl bar ",
+                            React.createElement("span", { className: "dim" }, "(weight unknown)")),
+                        React.createElement("li", null,
+                            React.createElement(Icon, { name: "Circle", size: 16 }),
+                            "Two 15 kg plates"),
+                        React.createElement("li", null,
+                            React.createElement(Icon, { name: "Activity", size: 16 }),
+                            "Electric treadmill"),
+                        React.createElement("li", null,
+                            React.createElement(Icon, { name: "X", size: 16 }),
+                            "No bench: every exercise works without one"))),
+                React.createElement("section", { className: "card" },
+                    React.createElement("div", { className: "eyebrow" }, "Rest & safety"),
+                    React.createElement("ul", { className: "tips" }, REST_TIPS.map((t, i) => React.createElement("li", { key: i }, t)))),
+                React.createElement("section", { className: "card tip-card" },
+                    React.createElement(Icon, { name: "Info", size: 20 }),
+                    React.createElement("p", null, "Reps and loads never increase automatically. The plan stays as written; the phase notes tell you when a change is an option, and you decide."))))));
+}
+/* ------------------------------------------------- Homework */
+const SUBJECTS = ["Physics", "Mathematics", "Other"];
+const PRIOS = [{ k: "high", l: "High" }, { k: "medium", l: "Medium" }, { k: "low", l: "Low" }];
+function HomeworkForm({ initial, onSubmit, submitLabel, onCancel }) {
+    const blank = { title: "", subject: "Physics", deadline: ymd(new Date(Date.now() + 2 * 86400000)), time: "", priority: "medium", notes: "" };
+    const [f, setF] = useState(initial || blank);
+    const [err, setErr] = useState("");
+    const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+    const submit = (e) => {
+        e.preventDefault();
+        if (!f.title.trim())
+            return setErr("Write what the homework is.");
+        onSubmit({ ...f, title: f.title.trim() });
+        if (!initial) {
+            setF({ ...blank, subject: f.subject });
+        }
+        setErr("");
+    };
+    const pre = initial ? "hwe" : "hwn";
+    return (React.createElement("form", { className: "form", onSubmit: submit },
+        React.createElement("label", { className: "field" },
+            React.createElement("span", null, "Homework"),
+            React.createElement("input", { id: `${pre}-title`, value: f.title, onChange: set("title"), placeholder: "e.g. Newton's laws exercises" })),
+        React.createElement("div", { className: "field" },
+            React.createElement("span", null, "Subject"),
+            React.createElement("div", { className: "seg" }, SUBJECTS.map((s) => React.createElement("button", { type: "button", key: s, className: `seg-btn subj-btn subj-${s.slice(0, 4).toLowerCase()} ${f.subject === s ? "on" : ""}`, "aria-pressed": f.subject === s, onClick: () => setF({ ...f, subject: s }) }, s)))),
+        React.createElement("div", { className: "row2" },
+            React.createElement("label", { className: "field" },
+                React.createElement("span", null, "Deadline"),
+                React.createElement("input", { id: `${pre}-date`, type: "date", value: f.deadline, onChange: set("deadline") })),
+            React.createElement("label", { className: "field" },
+                React.createElement("span", null,
+                    "Time ",
+                    React.createElement("em", null, "optional")),
+                React.createElement("input", { id: `${pre}-time`, type: "time", value: f.time, onChange: set("time") }))),
+        React.createElement("div", { className: "field" },
+            React.createElement("span", null, "Priority"),
+            React.createElement("div", { className: "seg" }, PRIOS.map((p) => React.createElement("button", { type: "button", key: p.k, className: `seg-btn prio-${p.k} ${f.priority === p.k ? "on" : ""}`, "aria-pressed": f.priority === p.k, onClick: () => setF({ ...f, priority: p.k }) },
+                React.createElement(Icon, { name: "Flame", size: 14 }),
+                p.l)))),
+        React.createElement("label", { className: "field" },
+            React.createElement("span", null,
+                "Notes ",
+                React.createElement("em", null, "optional")),
+            React.createElement("textarea", { id: `${pre}-notes`, rows: "2", value: f.notes, onChange: set("notes"), placeholder: "Pages, questions, reminders" })),
+        err && React.createElement("div", { className: "form-err", role: "alert" },
+            React.createElement(Icon, { name: "TriangleAlert", size: 16 }),
+            err),
+        React.createElement("div", { className: "form-actions" },
+            onCancel && React.createElement("button", { type: "button", className: "btn ghost", onClick: onCancel }, "Cancel"),
+            React.createElement("button", { type: "submit", className: "btn primary" },
+                React.createElement(Icon, { name: initial ? "Check" : "Plus", size: 16 }),
+                submitLabel))));
+}
+function Homework({ state, ctx }) {
+    const { update, toast, confirm } = ctx;
+    const [subj, setSubj] = useState("All");
+    const [status, setStatus] = useState("open");
+    const [editing, setEditing] = useState(null);
+    const list = state.homework;
+    const examples = list.filter((h) => h.example).length;
+    const filtered = list
+        .filter((h) => subj === "All" || h.subject === subj)
+        .filter((h) => status === "all" || (status === "open" ? !h.done : h.done))
+        .sort((a, b) => (a.done - b.done) || (a.deadline || "9999").localeCompare(b.deadline || "9999") || ({ high: 0, medium: 1, low: 2 }[a.priority] - { high: 0, medium: 1, low: 2 }[b.priority]));
+    const counts = { open: list.filter((h) => !h.done).length, done: list.filter((h) => h.done).length };
+    const add = (f) => { update((s) => ({ ...s, homework: [...s.homework, { id: uid(), ...f, done: false, created: Date.now() }] })); toast(`Added “${f.title}”`); };
+    const toggle = (h) => {
+        update((s) => ({ ...s, homework: s.homework.map((x) => (x.id === h.id ? { ...x, done: !x.done, completedAt: !x.done ? Date.now() : null } : x)) }));
+        toast(h.done ? "Moved back to open" : "Homework completed");
+    };
+    const save = (f) => { update((s) => ({ ...s, homework: s.homework.map((x) => (x.id === editing.id ? { ...x, ...f, example: false } : x)) })); setEditing(null); toast("Homework updated"); };
+    const del = (h) => confirm({ title: `Delete “${h.title}”?`, body: "This homework entry will be removed for good.", label: "Delete", danger: true,
+        onConfirm: () => { update((s) => ({ ...s, homework: s.homework.filter((x) => x.id !== h.id) })); toast("Homework deleted"); } });
+    const clearExamples = () => { update((s) => ({ ...s, homework: s.homework.filter((x) => !x.example) })); toast("Examples removed"); };
+    return (React.createElement("div", { className: "page" },
+        React.createElement(SectionHead, { eyebrow: "Homework tracker", title: "Assignments & deadlines", right: React.createElement("span", { className: "small dim" },
+                counts.open,
+                " open \u00B7 ",
+                counts.done,
+                " done") }),
+        React.createElement("div", { className: "hw-layout" },
+            React.createElement("section", { className: "card hw-form" },
+                React.createElement("div", { className: "eyebrow" }, "New homework"),
+                React.createElement("h3", { className: "h3" }, "Add a task"),
+                React.createElement(HomeworkForm, { onSubmit: add, submitLabel: "Add homework" })),
+            React.createElement("section", { className: "card hw-list-card" },
+                examples > 0 && (React.createElement("div", { className: "banner" },
+                    React.createElement(Icon, { name: "Sparkles", size: 16 }),
+                    React.createElement("span", null,
+                        examples,
+                        " example ",
+                        examples === 1 ? "entry is" : "entries are",
+                        " here to show how it works."),
+                    React.createElement("button", { className: "btn sm ghost", onClick: clearExamples }, "Remove examples"))),
+                React.createElement("div", { className: "filters" },
+                    React.createElement("div", { className: "seg", role: "group", "aria-label": "Filter by subject" }, ["All", ...SUBJECTS].map((s) => React.createElement("button", { key: s, className: `seg-btn ${subj === s ? "on" : ""}`, "aria-pressed": subj === s, onClick: () => setSubj(s) }, s === "Mathematics" ? "Math" : s))),
+                    React.createElement("div", { className: "seg", role: "group", "aria-label": "Filter by status" }, [["open", "Open"], ["done", "Completed"], ["all", "All"]].map(([k, l]) => React.createElement("button", { key: k, className: `seg-btn ${status === k ? "on" : ""}`, "aria-pressed": status === k, onClick: () => setStatus(k) }, l)))),
+                filtered.length ? (React.createElement("ul", { className: "hw-list" }, filtered.map((h) => {
+                    const l = dueLabel(h);
+                    return (React.createElement("li", { key: h.id, className: `hw ${h.done ? "is-done" : ""}` },
+                        React.createElement(Check, { checked: h.done, tone: "good", onChange: () => toggle(h), label: `Mark ${h.title} complete` }),
+                        React.createElement("div", { className: "hw-body" },
+                            React.createElement("div", { className: "hw-title" },
+                                h.title,
+                                h.example && React.createElement("span", { className: "ex-badge" }, "Example")),
+                            React.createElement("div", { className: "hw-meta" },
+                                React.createElement("span", { className: `subj subj-${h.subject.slice(0, 4).toLowerCase()}` }, h.subject),
+                                React.createElement("span", { className: `prio prio-${h.priority}` },
+                                    React.createElement(Icon, { name: "Flame", size: 13 }),
+                                    h.priority[0].toUpperCase() + h.priority.slice(1)),
+                                React.createElement("span", { className: `due tone-${l.tone}` },
+                                    React.createElement(Icon, { name: "CalendarClock", size: 13 }),
+                                    h.deadline ? new Date(h.deadline + "T00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) : "No date",
+                                    h.time ? ` · ${h.time}` : ""),
+                                React.createElement("span", { className: `due tone-${l.tone}` }, l.text)),
+                            h.notes && React.createElement("div", { className: "task-note" },
+                                React.createElement(Icon, { name: "StickyNote", size: 13 }),
+                                h.notes)),
+                        React.createElement("div", { className: "hw-actions" },
+                            React.createElement("button", { className: "icon-btn", onClick: () => setEditing(h), "aria-label": `Edit ${h.title}` },
+                                React.createElement(Icon, { name: "Pencil", size: 16 })),
+                            React.createElement("button", { className: "icon-btn", onClick: () => del(h), "aria-label": `Delete ${h.title}` },
+                                React.createElement(Icon, { name: "Trash2", size: 16 })))));
+                }))) : (React.createElement(Empty, { icon: status === "done" ? "Target" : "CircleCheck", title: list.length === 0 ? "No homework yet" : status === "done" ? "Nothing completed here yet" : "Nothing open here", text: list.length === 0 ? "Use the form to add your first assignment. Deadlines show up on the dashboard." : "Try another subject or status filter." })))),
+        editing && (React.createElement(Modal, { title: "Edit homework", onClose: () => setEditing(null) },
+            React.createElement(HomeworkForm, { initial: editing, onSubmit: save, submitLabel: "Save changes", onCancel: () => setEditing(null) })))));
+}
+/* ------------------------------------------------- Progress */
+function BarChart({ data, max = 100, unit = "%", highlight }) {
+    const W = 360, H = 180, L = 34, B = 26, T = 10;
+    const cw = (W - L - 8) / data.length;
+    const y = (v) => T + (H - T - B) * (1 - v / max);
+    const ticks = [0, max / 2, max];
+    return (React.createElement("svg", { className: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": data.map((d) => `${d.label} ${d.value}${unit}`).join(", ") },
+        ticks.map((t) => (React.createElement("g", { key: t },
+            React.createElement("line", { className: "grid", x1: L, x2: W - 4, y1: y(t), y2: y(t) }),
+            React.createElement("text", { className: "axis", x: L - 6, y: y(t) + 4, textAnchor: "end" },
+                Math.round(t),
+                unit)))),
+        data.map((d, i) => {
+            const x = L + i * cw + cw * 0.18, w = cw * 0.64, h = Math.max(0, y(0) - y(d.value));
+            return (React.createElement("g", { key: d.label },
+                React.createElement("rect", { className: `bar-r ${highlight === i ? "hl" : ""} ${d.value >= max ? "full" : ""}`, x: x, y: y(0) - h, width: w, height: Math.max(h, 0.0001), rx: "4" }),
+                d.value > 0 && React.createElement("text", { className: "val", x: x + w / 2, y: y(0) - h - 5, textAnchor: "middle" }, d.value),
+                React.createElement("text", { className: `axis ${highlight === i ? "axis-hl" : ""}`, x: x + w / 2, y: H - 8, textAnchor: "middle" }, d.label)));
+        })));
+}
+function LineChart({ data }) {
+    const W = 360, H = 180, L = 34, B = 26, T = 14, R = 14;
+    const x = (i) => L + (data.length === 1 ? 0 : (i * (W - L - R)) / (data.length - 1));
+    const y = (v) => T + (H - T - B) * (1 - v / 100);
+    const pts = data.map((d, i) => `${x(i)},${y(d.value)}`).join(" ");
+    const area = `M${x(0)},${y(0)} L${pts.split(" ").join(" L")} L${x(data.length - 1)},${y(0)} Z`;
+    return (React.createElement("svg", { className: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": data.map((d) => `${d.label} ${d.value}%`).join(", ") },
+        React.createElement("defs", null,
+            React.createElement("linearGradient", { id: "lg", x1: "0", x2: "0", y1: "0", y2: "1" },
+                React.createElement("stop", { offset: "0", className: "lg-a" }),
+                React.createElement("stop", { offset: "1", className: "lg-b" }))),
+        [0, 50, 100].map((t) => (React.createElement("g", { key: t },
+            React.createElement("line", { className: "grid", x1: L, x2: W - 4, y1: y(t), y2: y(t) }),
+            React.createElement("text", { className: "axis", x: L - 6, y: y(t) + 4, textAnchor: "end" },
+                t,
+                "%")))),
+        React.createElement("path", { d: area, fill: "url(#lg)" }),
+        React.createElement("polyline", { className: "line", points: pts }),
+        data.map((d, i) => (React.createElement("g", { key: i },
+            React.createElement("circle", { className: `pt ${i === data.length - 1 ? "pt-last" : ""}`, cx: x(i), cy: y(d.value), r: i === data.length - 1 ? 5 : 3 }),
+            React.createElement("text", { className: `axis ${i === data.length - 1 ? "axis-hl" : ""}`, x: x(i), y: H - 8, textAnchor: "middle" }, d.label))))));
+}
+function Stat({ icon, label, value, sub, tone, pct }) {
+    return (React.createElement("div", { className: `card stat tone-${tone}` },
+        React.createElement("div", { className: "stat-top" },
+            React.createElement("span", { className: "stat-ic" },
+                React.createElement(Icon, { name: icon, size: 18 })),
+            React.createElement("span", { className: "stat-label" }, label)),
+        React.createElement("div", { className: "stat-val" }, value),
+        pct != null && React.createElement(Progress, { pct: pct, size: "sm", tone: tone, label: label }),
+        React.createElement("div", { className: "small dim" }, sub)));
+}
+function ProgressPage({ state, ctx }) {
+    const { wk, todayKey } = ctx;
+    const ws = weekStats(state, wk);
+    const doneMap = state.done[wk] || {};
+    let studyDone = 0, studyPlan = 0;
+    const catDone = {}, catPlan = {};
+    DAYS.forEach((d) => getTasks(state, d.key, wk).forEach((t) => {
+        const m = toMin(t.end) - toMin(t.start);
+        catPlan[t.cat] = (catPlan[t.cat] || 0) + m;
+        if (doneMap[t.id])
+            catDone[t.cat] = (catDone[t.cat] || 0) + m;
+        if (t.cat === "study" || t.cat === "class") {
+            studyPlan += m;
+            if (doneMap[t.id])
+                studyDone += m;
+        }
+    }));
+    const weekStart = new Date(wk + "T00:00").getTime();
+    const hwDone = state.homework.filter((h) => h.done).length;
+    const hwWeek = state.homework.filter((h) => h.done && h.completedAt && h.completedAt >= weekStart).length;
+    const hwTotal = state.homework.length;
+    const week = state.workout.week;
+    const ww = workoutWeek(state, week);
+    const daily = DAYS.map((d) => ({ label: d.short, value: dayStats(state, d.key, wk).pct }));
+    const weeks = Array.from({ length: 8 }, (_, i) => shiftWeek(wk, i - 7));
+    const trend = weeks.map((k, i) => {
+        const s = weekStats(state, k);
+        const [, m, d] = k.split("-").map(Number);
+        return { label: i === 7 ? "Now" : `${d}/${m}`, value: s.pct };
+    });
+    const progWeeks = Array.from({ length: 8 }, (_, i) => ({ label: `W${i + 1}`, value: workoutWeek(state, i + 1).pct }));
+    const hrs = (m) => (m / 60).toFixed(m % 60 ? 1 : 0);
+    return (React.createElement("div", { className: "page" },
+        React.createElement(SectionHead, { eyebrow: `Week of ${new Date(wk + "T00:00").toLocaleDateString(undefined, { day: "numeric", month: "long" })}`, title: "Progress" }),
+        React.createElement("div", { className: "stats" },
+            React.createElement(Stat, { icon: "Target", label: "Weekly tasks", value: `${ws.pct}%`, sub: `${ws.done} of ${ws.total} blocks checked`, tone: "accent", pct: ws.pct }),
+            React.createElement(Stat, { icon: "BookOpen", label: "Study hours", value: `${hrs(studyDone)} h`, sub: `of ${hrs(studyPlan)} h planned (classes + study)`, tone: "study", pct: studyPlan ? Math.round((studyDone / studyPlan) * 100) : 0 }),
+            React.createElement(Stat, { icon: "NotebookPen", label: "Homework completed", value: `${hwDone}`, sub: `${hwWeek} this week · ${hwTotal - hwDone} still open`, tone: "good", pct: hwTotal ? Math.round((hwDone / hwTotal) * 100) : 0 }),
+            React.createElement(Stat, { icon: "Dumbbell", label: `Workouts · week ${week}`, value: `${ww.days}/${ww.trainDays}`, sub: `${ww.pct}% of all sets done`, tone: "good", pct: ww.pct }),
+            React.createElement(Stat, { icon: "HeartPulse", label: "Cardio sessions", value: `${ww.cardio}/2`, sub: "Tuesday and Saturday treadmill", tone: "purple", pct: ww.cardio * 50 })),
+        React.createElement("div", { className: "charts" },
+            React.createElement("section", { className: "card" },
+                React.createElement("div", { className: "eyebrow" }, "Daily"),
+                React.createElement("h3", { className: "h3" }, "Completion by day"),
+                React.createElement(BarChart, { data: daily, highlight: DAYS.findIndex((d) => d.key === todayKey) })),
+            React.createElement("section", { className: "card" },
+                React.createElement("div", { className: "eyebrow" }, "Weekly"),
+                React.createElement("h3", { className: "h3" }, "Completion, last 8 weeks"),
+                React.createElement(LineChart, { data: trend })),
+            React.createElement("section", { className: "card" },
+                React.createElement("div", { className: "eyebrow" }, "Time"),
+                React.createElement("h3", { className: "h3" }, "Hours this week, done vs planned"),
+                React.createElement("ul", { className: "hbars" }, Object.keys(CATS).filter((k) => catPlan[k]).map((k) => (React.createElement("li", { key: k, className: `cat-${k}` },
+                    React.createElement("span", { className: "hb-l" },
+                        React.createElement("span", { className: "dot" }),
+                        CATS[k].label),
+                    React.createElement("span", { className: "hb-track" },
+                        React.createElement("i", { style: { width: `${(100 * (catDone[k] || 0)) / catPlan[k]}%` } })),
+                    React.createElement("span", { className: "mono small" },
+                        hrs(catDone[k] || 0),
+                        " / ",
+                        hrs(catPlan[k]),
+                        " h")))))),
+            React.createElement("section", { className: "card" },
+                React.createElement("div", { className: "eyebrow" }, "Program"),
+                React.createElement("h3", { className: "h3" }, "Workout completion by week"),
+                React.createElement(BarChart, { data: progWeeks, highlight: week - 1 })))));
+}
+/* ------------------------------------------------- Cloud account */
+function CloudAccount({ cloud }) {
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [mode, setMode] = useState("signin");
+    const [busy, setBusy] = useState(false);
+    const [message, setMessage] = useState("");
+    const submit = async (e) => {
+        e.preventDefault(); setBusy(true); setMessage("");
+        try {
+            const result = mode === "signup"
+                ? await supabase.auth.signUp({ email: email.trim(), password })
+                : await supabase.auth.signInWithPassword({ email: email.trim(), password });
+            if (result.error) throw result.error;
+            if (mode === "signup" && !result.data.session) setMessage("Account created. Check your email to confirm it, then sign in.");
+            else setMessage("Signed in. Loading your planner…");
+            setPassword("");
+        } catch (err) { setMessage(err.message || "Could not sign in."); }
+        finally { setBusy(false); }
+    };
+    const signOut = async () => { setBusy(true); const { error } = await supabase.auth.signOut(); setBusy(false); if (error) setMessage(error.message); };
+    return React.createElement("section", { className: "card" },
+        React.createElement("h3", { className: "h3" }, "Cloud sync · laptop + phone"),
+        cloud.user ? React.createElement(React.Fragment, null,
+            React.createElement("p", { className: "small dim" }, "Signed in as ", React.createElement("strong", null, cloud.user.email || "your account")),
+            React.createElement("p", { className: "small", role: "status" }, cloud.status || "Your planner is connected to cloud sync."),
+            React.createElement("button", { className: "btn", disabled: busy, onClick: signOut }, "Sign out")) :
+            React.createElement(React.Fragment, null,
+                React.createElement("p", { className: "small dim" }, "Create an account, or sign in with the same account on both devices. Your planner data will sync through Supabase."),
+                React.createElement("form", { onSubmit: submit, className: "pref-grid" },
+                    React.createElement("label", { className: "field" }, React.createElement("span", null, "Email"), React.createElement("input", { type: "email", autoComplete: "email", required: true, value: email, onChange: e => setEmail(e.target.value), placeholder: "you@example.com" })),
+                    React.createElement("label", { className: "field" }, React.createElement("span", null, "Password (at least 6 characters)"), React.createElement("input", { type: "password", autoComplete: mode === "signup" ? "new-password" : "current-password", minLength: 6, required: true, value: password, onChange: e => setPassword(e.target.value) })),
+                    React.createElement("div", { className: "row-btns" },
+                        React.createElement("button", { className: "btn primary", type: "submit", disabled: busy }, busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"),
+                        React.createElement("button", { className: "btn", type: "button", onClick: () => { setMode(mode === "signup" ? "signin" : "signup"); setMessage(""); } }, mode === "signup" ? "I already have an account" : "Create an account"))),
+                message && React.createElement("p", { className: "small", role: "status" }, message)),
+        React.createElement("p", { className: "small dim mt12" }, "Use your own account on both devices. Never share your password or Supabase secret key."));
+}
+/* ------------------------------------------------- Settings */
+function Prefs({ state, ctx }) {
+    const { update, toast, confirm, replaceState, wk } = ctx;
+    const s = state.settings;
+    const setS = (k, v) => update((st) => ({ ...st, settings: { ...st.settings, [k]: v } }));
+    const [importText, setImportText] = useState("");
+    const [exportOpen, setExportOpen] = useState(false);
+    const taRef = useRef(null);
+    const json = useMemo(() => (exportOpen ? JSON.stringify(state) : ""), [exportOpen, state]);
+    const copy = async () => {
+        var _a;
+        try {
+            await navigator.clipboard.writeText(json);
+            toast("Backup copied to clipboard");
+        }
+        catch (e) {
+            (_a = taRef.current) === null || _a === void 0 ? void 0 : _a.select();
+            toast("Select-all done. Press Ctrl/Cmd + C to copy");
+        }
+    };
+    const doImport = () => {
+        let parsed;
+        try {
+            parsed = JSON.parse(importText);
+        }
+        catch (e) {
+            return toast("That text isn't a valid backup. Paste the full text you copied.");
+        }
+        if (!parsed || !parsed.schedule)
+            return toast("That backup is missing the timetable. Paste the full text you copied.");
+        confirm({ title: "Restore this backup?", body: "Everything currently saved will be replaced by the backup.", label: "Restore", onConfirm: () => { replaceState(hydrate(parsed)); setImportText(""); toast("Backup restored"); } });
+    };
+    const resets = [
+        { t: "Clear this week's checkmarks", b: "Unchecks every timetable task for the current week.", run: (st) => ({ ...st, done: { ...st.done, [wk]: {} } }), msg: "This week's checkmarks cleared" },
+        { t: "Reset the timetable", b: "Restores all seven days to the original times, tasks and notes.", run: (st) => ({ ...st, schedule: defaultSchedule(), late: {} }), msg: "Timetable restored" },
+        { t: "Reset workout progress", b: "Clears all sets and logs for all 8 weeks and goes back to Week 1.", run: (st) => ({ ...st, workout: { week: 1, sets: {}, logs: {} } }), msg: "Workout progress cleared" },
+        { t: "Delete all homework", b: "Removes every homework entry, open and completed.", run: (st) => ({ ...st, homework: [] }), msg: "Homework cleared" },
+    ];
+    return (React.createElement("div", { className: "page narrow" },
+        React.createElement(SectionHead, { eyebrow: "Settings", title: "Make it yours" }),
+        React.createElement("section", { className: "card" },
+            React.createElement("h3", { className: "h3" }, "Profile & display"),
+            React.createElement("div", { className: "pref-grid" },
+                React.createElement("label", { className: "field" },
+                    React.createElement("span", null,
+                        "Your name ",
+                        React.createElement("em", null, "for the greeting")),
+                    React.createElement("input", { id: "pf-name", value: s.name, onChange: (e) => setS("name", e.target.value), placeholder: "Your name" })),
+                React.createElement("div", { className: "field" },
+                    React.createElement("span", null, "Clock format"),
+                    React.createElement("div", { className: "seg" },
+                        React.createElement("button", { className: `seg-btn ${!s.h12 ? "on" : ""}`, "aria-pressed": !s.h12, onClick: () => setS("h12", false) }, "24-hour (16:00)"),
+                        React.createElement("button", { className: `seg-btn ${s.h12 ? "on" : ""}`, "aria-pressed": s.h12, onClick: () => setS("h12", true) }, "12-hour (4:00 PM)"))),
+                React.createElement("div", { className: "field" },
+                    React.createElement("span", null, "Usual bedtime"),
+                    React.createElement("div", { className: "seg" },
+                        React.createElement("button", { className: `seg-btn ${s.bedtime === "21:00" ? "on" : ""}`, "aria-pressed": s.bedtime === "21:00", onClick: () => setS("bedtime", "21:00") }, "21:00"),
+                        React.createElement("button", { className: `seg-btn ${s.bedtime === "22:00" ? "on" : ""}`, "aria-pressed": s.bedtime === "22:00", onClick: () => setS("bedtime", "22:00") }, "22:00")),
+                    React.createElement("small", { className: "dim" }, "You can still switch single nights in the timetable.")),
+                React.createElement("label", { className: "field" },
+                    React.createElement("span", null,
+                        "Workout program start date ",
+                        React.createElement("em", null, "optional")),
+                    React.createElement("input", { id: "pf-start", type: "date", value: s.startDate, onChange: (e) => setS("startDate", e.target.value) }),
+                    React.createElement("small", { className: "dim" }, s.startDate ? `You're in week ${suggestedWeek(s.startDate)} of 8.` : "Set it to get a shortcut to the current program week.")))),
+        React.createElement(CloudAccount, { cloud: ctx.cloud }),
+        React.createElement("section", { className: "card" },
+            React.createElement("h3", { className: "h3" }, "Saving & backup"),
+            React.createElement("p", { className: "small dim" }, "Your planner always saves on this device. When signed in above, changes also sync to your account so your laptop and phone stay up to date. Keep using backup export as an extra safety copy."),
+            React.createElement("div", { className: "row-btns" },
+                React.createElement("button", { className: "btn", onClick: () => setExportOpen(!exportOpen) },
+                    React.createElement(Icon, { name: "Copy", size: 16 }),
+                    exportOpen ? "Hide backup" : "Show backup text")),
+            exportOpen && (React.createElement("div", { className: "backup" },
+                React.createElement("textarea", { id: "pf-export", ref: taRef, readOnly: true, rows: "4", value: json, onFocus: (e) => e.target.select() }),
+                React.createElement("button", { className: "btn primary sm", onClick: copy },
+                    React.createElement(Icon, { name: "Copy", size: 16 }),
+                    "Copy backup"))),
+            React.createElement("label", { className: "field mt12" },
+                React.createElement("span", null, "Restore from backup"),
+                React.createElement("textarea", { id: "pf-import", rows: "3", value: importText, onChange: (e) => setImportText(e.target.value), placeholder: "Paste backup text here" })),
+            React.createElement("div", { className: "row-btns" },
+                React.createElement("button", { className: "btn", disabled: !importText.trim(), onClick: doImport },
+                    React.createElement(Icon, { name: "Upload", size: 16 }),
+                    "Restore backup"))),
+        React.createElement("section", { className: "card" },
+            React.createElement("h3", { className: "h3" }, "Reset"),
+            React.createElement("ul", { className: "reset-list" },
+                resets.map((r) => (React.createElement("li", { key: r.t },
+                    React.createElement("div", null,
+                        React.createElement("strong", null, r.t),
+                        React.createElement("div", { className: "small dim" }, r.b)),
+                    React.createElement("button", { className: "btn sm ghost danger", onClick: () => confirm({ title: `${r.t}?`, body: r.b + " This can't be undone.", label: "Reset", danger: true, onConfirm: () => { update(r.run); toast(r.msg); } }) },
+                        React.createElement(Icon, { name: "RotateCcw", size: 15 }),
+                        "Reset")))),
+                React.createElement("li", { className: "reset-all" },
+                    React.createElement("div", null,
+                        React.createElement("strong", null, "Reset everything"),
+                        React.createElement("div", { className: "small dim" }, "Timetable, checkmarks, workouts, homework and settings all go back to the start.")),
+                    React.createElement("button", { className: "btn sm danger", onClick: () => confirm({ title: "Reset everything?", body: "All of your saved data will be erased and the planner will start fresh. This can't be undone.", label: "Erase everything", danger: true, onConfirm: () => { replaceState(initialState()); toast("Planner reset"); } }) },
+                        React.createElement(Icon, { name: "Trash2", size: 15 }),
+                        "Reset all"))))));
+}
+/* ------------------------------------------------- App */
+function App() {
+    const [state, setState] = useState(() => hydrate(loadState()));
+    const [saveOk, setSaveOk] = useState(true);
+    const [cloudUser, setCloudUser] = useState(null);
+    const [cloudStatus, setCloudStatus] = useState("Not signed in — saving on this device only.");
+    const [cloudReady, setCloudReady] = useState(false);
+    const syncingRef = useRef(false);
+    const cloudUserRef = useRef(null);
+    const cloudTimerRef = useRef(null);
+    const [route, go] = useRoute();
+    const now = useNow(20000);
+    const todayKey = DAYS[(now.getDay() + 6) % 7].key;
+    const wk = weekKeyOf(now);
+    const [selDay, setSelDay] = useState(todayKey);
+    const [toasts, setToasts] = useState([]);
+    const [dialog, setDialog] = useState(null);
+    useEffect(() => { setSaveOk(saveState(state)); }, [state]);
+    const loadCloudForUser = useCallback(async (user) => {
+        setCloudStatus("Checking your cloud planner…");
+        const { data, error } = await supabase.from("planner_data").select("state, updated_at").eq("user_id", user.id).maybeSingle();
+        if (error) { setCloudStatus("Cloud error: " + error.message); setCloudReady(true); return; }
+        if (data && data.state) {
+            const local = loadState();
+            const localHasData = !!(local && (Object.keys(local.done || {}).length || Object.keys(local.workout?.sets || {}).length || (local.homework || []).some(h => !h.example) || JSON.stringify(local.schedule) !== JSON.stringify(initialState().schedule) || !!local.settings?.name || !!local.settings?.startDate));
+            if (localHasData && JSON.stringify(local) !== JSON.stringify(data.state)) {
+                const useCloud = window.confirm("A planner already exists in your Supabase account. Press OK to load the cloud planner on this device. Press Cancel to keep this device's planner and upload it to your account instead.");
+                if (!useCloud) {
+                    const { error: upErr } = await supabase.from("planner_data").upsert({ user_id: user.id, state, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+                    if (upErr) setCloudStatus("Cloud save failed: " + upErr.message);
+                    else setCloudStatus("This device's planner was uploaded to your account.");
+                } else { syncingRef.current = true; setState(hydrate(data.state)); setCloudStatus("Cloud planner loaded."); }
+            } else { syncingRef.current = true; setState(hydrate(data.state)); setCloudStatus("Cloud planner loaded."); }
+        } else {
+            const { error: upErr } = await supabase.from("planner_data").upsert({ user_id: user.id, state, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+            setCloudStatus(upErr ? "Cloud save failed: " + upErr.message : "Your planner was backed up to your cloud account.");
+        }
+        setCloudReady(true);
+    }, []);
+    useEffect(() => {
+        const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+            const user = session?.user || null;
+            const previousId = cloudUserRef.current?.id || null;
+            const nextId = user?.id || null;
+            setCloudUser(user);
+            if (nextId !== previousId) {
+                cloudUserRef.current = user;
+                if (user) { setCloudReady(false); setTimeout(() => loadCloudForUser(user), 0); }
+                else { setCloudReady(true); setCloudStatus("Not signed in — saving on this device only."); }
+            }
+        });
+        return () => listener.subscription.unsubscribe();
+    }, [loadCloudForUser]);
+    useEffect(() => {
+        if (!cloudUser || !cloudReady) return;
+        if (syncingRef.current) { syncingRef.current = false; return; }
+        clearTimeout(cloudTimerRef.current);
+        cloudTimerRef.current = setTimeout(async () => {
+            setCloudStatus("Syncing changes…");
+            const { error } = await supabase.from("planner_data").upsert({ user_id: cloudUser.id, state, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+            setCloudStatus(error ? "Cloud save failed: " + error.message : "Synced just now.");
+        }, 700);
+        return () => clearTimeout(cloudTimerRef.current);
+    }, [state, cloudUser, cloudReady]);
+    useEffect(() => {
+        if (!cloudUser) return;
+        const channel = supabase.channel("planner-sync-" + cloudUser.id).on("postgres_changes", { event: "UPDATE", schema: "public", table: "planner_data", filter: "user_id=eq." + cloudUser.id }, (payload) => {
+            if (payload.new?.state) { syncingRef.current = true; setState(hydrate(payload.new.state)); setCloudStatus("Updated from your other device."); }
+        }).subscribe();
+        return () => { supabase.removeChannel(channel); };
+    }, [cloudUser]);
+    const update = useCallback((fn) => setState((s) => fn(s)), []);
+    const replaceState = useCallback((s) => setState(s), []);
+    const toast = useCallback((msg) => {
+        const id = uid();
+        setToasts((t) => [...t.slice(-2), { id, msg }]);
+        setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 2800);
+    }, []);
+    const confirm = useCallback((d) => setDialog(d), []);
+    const toggleTask = useCallback((day, id) => {
+        setState((s) => {
+            const w = { ...(s.done[wk] || {}) };
+            if (w[id])
+                delete w[id];
+            else
+                w[id] = true;
+            return { ...s, done: { ...s.done, [wk]: w } };
+        });
+    }, [wk]);
+    const openDay = (d) => { setSelDay(d); go("timetable"); };
+    const ctx = { now, wk, todayKey, toggleTask, go, openDay, selDay, setSelDay, update, toast, confirm, replaceState, cloud: { user: cloudUser, status: cloudStatus } };
+    const ds = dayStats(state, todayKey, wk);
+    const Page = { dashboard: Dashboard, timetable: Timetable, workout: Workout, homework: Homework, progress: ProgressPage, prefs: Prefs }[route];
+    return (React.createElement("div", { className: "shell" },
+        React.createElement("aside", { className: "side", "aria-label": "Main navigation" },
+            React.createElement("div", { className: "brand" },
+                React.createElement("div", { className: "brand-mark" },
+                    React.createElement(Icon, { name: "Zap", size: 18, strokeWidth: 2.4 })),
+                React.createElement("div", null,
+                    React.createElement("div", { className: "brand-name" }, "Daily Quest"),
+                    React.createElement("div", { className: "brand-sub" }, "Life & workout planner"))),
+            React.createElement("nav", { className: "nav" }, ROUTES.map((r, i) => (React.createElement("a", { key: r.id, href: "#" + r.id, className: `nav-item ${route === r.id ? "on" : ""}`, "aria-current": route === r.id ? "page" : undefined, onClick: (e) => { e.preventDefault(); go(r.id); } },
+                React.createElement(Icon, { name: r.icon, size: 18 }),
+                React.createElement("span", null, r.label),
+                React.createElement("span", { className: "nav-num mono" }, i + 1))))),
+            React.createElement("div", { className: "side-foot" },
+                React.createElement("div", { className: "small dim" }, DAY[todayKey].name),
+                React.createElement("div", { className: "side-prog" },
+                    React.createElement("span", { className: "mono" },
+                        ds.pct,
+                        "%"),
+                    React.createElement(Progress, { pct: ds.pct, size: "sm", tone: ds.pct === 100 ? "good" : "accent", label: "Today" })),
+                React.createElement("div", { className: `save-state ${saveOk ? "" : "bad"}` },
+                    React.createElement(Icon, { name: saveOk ? "CircleCheck" : "TriangleAlert", size: 13 }),
+                    cloudUser ? (cloudStatus.includes("failed") ? cloudStatus : "Cloud · " + cloudStatus) : (saveOk ? "Saved on this device" : "Can't save here; changes last until you close the page")))),
+        React.createElement("main", { className: "main", id: "main" },
+            React.createElement(Page, { key: route, state: state, ctx: ctx })),
+        React.createElement("nav", { className: "tabbar", "aria-label": "Main navigation" }, ROUTES.map((r) => (React.createElement("a", { key: r.id, href: "#" + r.id, className: `tab ${route === r.id ? "on" : ""}`, "aria-current": route === r.id ? "page" : undefined, onClick: (e) => { e.preventDefault(); go(r.id); } },
+            React.createElement(Icon, { name: r.icon, size: 20 }),
+            React.createElement("span", null, r.short || r.label))))),
+        React.createElement("div", { className: "toasts", "aria-live": "polite" }, toasts.map((t) => React.createElement("div", { key: t.id, className: "toast" },
+            React.createElement(Icon, { name: "CircleCheck", size: 16 }),
+            t.msg))),
+        dialog && (React.createElement(Modal, { title: dialog.title, onClose: () => setDialog(null), footer: React.createElement(React.Fragment, null,
+                React.createElement("span", { className: "grow" }),
+                React.createElement("button", { className: "btn ghost", onClick: () => setDialog(null) }, "Cancel"),
+                React.createElement("button", { className: `btn ${dialog.danger ? "danger solid" : "primary"}`, onClick: () => { const f = dialog.onConfirm; setDialog(null); f(); } }, dialog.label)) },
+            React.createElement("p", { className: "confirm-body" }, dialog.body)))));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App, null));
+
+</script>
+
+</body></html>
